@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
-  ArrowDown,
   ArrowRight,
   ArrowUpRight,
   ArrowLeft,
@@ -15,6 +14,8 @@ import '@fontsource-variable/dm-sans/wght.css'
 import '@fontsource/instrument-serif/latin-400.css'
 import '@fontsource/ibm-plex-mono/latin-400.css'
 import { labLinks, research } from './research'
+import GraspStudy from './GraspStudy'
+import '@fontsource/instrument-serif/latin-400-italic.css'
 import './styles.css'
 
 function Brand() {
@@ -24,8 +25,8 @@ function Brand() {
       aria-label="Cerebra Labs home"
       href="./"
     >
-      <img src="/mark.svg" width="35" height="35" alt="" />
-      Cerebra Labs
+      <span className="brand-mark" aria-hidden="true" />
+      <span>Cerebra Labs</span>
     </a>
   )
 }
@@ -111,160 +112,123 @@ function Header() {
   )
 }
 
-function Hero() {
-  const [cloud, setCloud] = useState(false)
+function GraspViewer() {
+  const [cloud, setCloud] = useState(true)
   return (
-    <section className="hero" aria-labelledby="hero-title">
-      <div className="hero-grid" aria-hidden="true" />
-      <div className="wrap hero-inner">
-        <div className="hero-copy">
-          <div className="kicker">
-            <i />
-            Embodied AI research
-          </div>
-          <h1 id="hero-title">
-            Intelligence,
-            <br />
-            embodied.
-          </h1>
-          <p>
-            We build AI that learns through sight, touch, and movement. One
-            model to reason and act in the physical world.
-          </p>
-          <div className="hero-actions flex flex-wrap items-center">
-            <a className="button button-dark" href="#research">
-              Explore research <ArrowDown size={17} />
-            </a>
-            <a className="text-link" href="#approach">
-              Our approach <ArrowRight size={16} />
-            </a>
-          </div>
-        </div>
-        <figure className="hero-art">
-          <div className="art-frame" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-            <i />
-          </div>
-          <div className="art-window">
-            <img
-              className="grasp"
-              src={cloud ? '/art/grasp-cloud.webp' : '/art/grasp-solid.webp'}
-              alt={
-                cloud
-                  ? 'Point cloud of a Shadow Dexterous Hand holding an orange sphere.'
-                  : 'A cobalt Shadow Dexterous Hand holding an orange sphere.'
-              }
-              width="1320"
-              height="1140"
-              fetchPriority="high"
-            />
-          </div>
-          <figcaption className="figure-meta">
-            <span className="figure-number">Fig. 01</span> Shadow Hand grasp
-            study
-          </figcaption>
-          <div
-            className="view-switch"
-            role="group"
-            aria-label="Grasp study rendering"
+    <section
+      id="grasp-viewer"
+      className="inspection"
+      aria-labelledby="inspection-title"
+    >
+      <div>
+        <h2 id="inspection-title">Inspect the hand.</h2>
+        <p>
+          Compare the solid geometry of the Shadow Dexterous Hand with points
+          sampled from the same surface.
+        </p>
+        <div
+          className="view-switch"
+          role="group"
+          aria-label="Grasp study rendering"
+        >
+          <button
+            type="button"
+            onClick={() => setCloud(false)}
+            aria-pressed={!cloud}
           >
-            <button
-              type="button"
-              onClick={() => setCloud(false)}
-              aria-pressed={!cloud}
-            >
-              <Box size={13} />
-              Solid
-            </button>
-            <button
-              type="button"
-              onClick={() => setCloud(true)}
-              aria-pressed={cloud}
-            >
-              <Grip size={14} />
-              Points
-            </button>
-          </div>
-        </figure>
+            <Box size={14} />
+            Solid
+          </button>
+          <button
+            type="button"
+            onClick={() => setCloud(true)}
+            aria-pressed={cloud}
+          >
+            <Grip size={14} />
+            Points
+          </button>
+        </div>
       </div>
+      <img
+        className="grasp"
+        width="1320"
+        height="1140"
+        src={cloud ? '/art/grasp-cloud.webp' : '/art/grasp-solid.webp'}
+        alt={
+          cloud
+            ? 'Point cloud of the robotic hand holding a sphere.'
+            : 'Solid view of the same robotic hand and sphere.'
+        }
+      />
     </section>
   )
 }
 
-function Affiliations() {
-  return (
-    <div className="affiliations">
-      <div className="wrap affiliations-inner">
-        <span className="affiliation-label">Team backgrounds</span>
-        <ul className="affiliation-list" aria-label="Team backgrounds">
-          <li className="google">Google</li>
-          <li className="caltech">Caltech</li>
-          <li className="anthropic">Anthropic</li>
-          <li aria-label="MIT">
-            <svg
-              className="mit-mark"
-              aria-hidden="true"
-              viewBox="0 0 54 28"
-              fill="currentColor"
-            >
-              <path d="M0 0h6v28H0zm9 0h6v19H9zm9 0h6v28h-6zm9 0h6v6h-6zm0 9h6v19h-6zm9-9h18v6H36zm0 9h6v19h-6z" />
-            </svg>
-          </li>
-          <li className="broadcom">Broadcom</li>
-        </ul>
-      </div>
-    </div>
-  )
-}
-
 function Research() {
+  const [selected, setSelected] = useState(research[0])
   return (
     <section
-      className="section wrap"
+      className="section index-section"
       id="research"
       aria-labelledby="research-title"
     >
-      <div className="section-intro">
-        <div>
-          <div className="kicker">
-            <i />
-            Research areas
-          </div>
-          <h2 id="research-title">Inside the research.</h2>
+      <div className="wrap">
+        <div className="index-heading">
+          <h2 id="research-title">Research index.</h2>
+          <p>
+            Our work connects robot movement, world models, and scientific
+            discovery.
+          </p>
         </div>
-        <p>
-          From learning how an object moves to reasoning about the structure of
-          a material.
-        </p>
-      </div>
-      <div className="research-grid grid">
-        {research.map((item) => (
-          <a
-            className="research-card group"
-            href={'?research=' + item.slug}
-            key={item.slug}
-          >
-            <div className="research-cover">
-              <img
-                src={item.image}
-                alt=""
-                loading="lazy"
-                width="840"
-                height="510"
-              />
-            </div>
-            <div className="research-caption">
-              <span className="field">{item.field}</span>
-              <div className="flex items-center justify-between gap-3">
-                <h3>{item.title}</h3>
-                <ArrowUpRight className="card-arrow" size={21} />
-              </div>
-              <p>{item.description}</p>
-            </div>
-          </a>
-        ))}
+        <div className="index-spread">
+          <div className="index-entries">
+            {research.map((item) => (
+              <a
+                key={item.slug}
+                href={'?research=' + item.slug}
+                className={
+                  'index-entry' + (selected === item ? ' is-current' : '')
+                }
+                onFocus={() => setSelected(item)}
+                onPointerEnter={() => setSelected(item)}
+              >
+                <img
+                  className="entry-thumb"
+                  src={item.image}
+                  alt=""
+                  loading="lazy"
+                />
+                <div>
+                  <span className="field">{item.field}</span>
+                  <h3>{item.title}</h3>
+                  <p>{item.description}</p>
+                </div>
+                <ArrowUpRight size={24} strokeWidth={1.4} />
+              </a>
+            ))}
+          </div>
+          <figure className="index-figure">
+            <a
+              className="index-plate"
+              href={'?research=' + selected.slug}
+              aria-label={'Read ' + selected.title}
+              style={{ viewTransitionName: 'plate-' + selected.slug }}
+            >
+              {research.map((item) => (
+                <img
+                  key={item.slug}
+                  src={item.image}
+                  alt=""
+                  loading="lazy"
+                  width="840"
+                  height="510"
+                  className={selected === item ? 'visible-plate' : ''}
+                />
+              ))}
+            </a>
+            <figcaption>{selected.caption}</figcaption>
+          </figure>
+        </div>
       </div>
     </section>
   )
@@ -317,21 +281,15 @@ function Approach() {
       className="approach section"
       aria-labelledby="approach-title"
     >
-      <div className="wrap approach-layout">
-        <div className="approach-copy">
-          <div className="kicker">
-            <i />
-            Our approach
-          </div>
-          <h2 id="approach-title">
-            One model.
-            <br />
-            Many senses.
-          </h2>
+      <div className="wrap">
+        <div className="section-heading">
+          <h2 id="approach-title">From sensing to action.</h2>
           <p>
-            Physical intelligence begins with a loop between sensing, reasoning,
-            and acting. Explore each part of the loop.
+            One model brings the robot’s senses and movements into a continuous
+            loop.
           </p>
+        </div>
+        <div className="instrument">
           <div
             role="tablist"
             aria-label="Parts of the model"
@@ -352,30 +310,31 @@ function Approach() {
                 onKeyDown={(e) => navigate(e, i)}
                 onClick={() => setIndex(i)}
               >
-                {s.name}
+                <span>0{i + 1}</span> {s.name}
               </button>
             ))}
           </div>
-        </div>
-        <div
-          className="stage-panel"
-          role="tabpanel"
-          tabIndex="0"
-          id="stage-panel"
-          aria-labelledby={'stage-' + index}
-        >
-          <div className="stage-image">
-            <img
-              src={stage.image}
-              alt={stage.caption}
-              loading="lazy"
-              width="840"
-              height="510"
-            />
-          </div>
-          <div className="stage-text">
-            <h3>{stage.title}</h3>
-            <p>{stage.copy}</p>
+          <div
+            className="stage-panel"
+            role="tabpanel"
+            tabIndex="0"
+            id="stage-panel"
+            aria-labelledby={'stage-' + index}
+          >
+            <div key={stage.name} className="stage-text">
+              <h3>{stage.title}</h3>
+              <p>{stage.copy}</p>
+            </div>
+            <div className="stage-image">
+              <img
+                key={stage.image}
+                src={stage.image}
+                alt={stage.caption}
+                width="840"
+                height="510"
+                loading="lazy"
+              />
+            </div>
           </div>
         </div>
       </div>
@@ -385,38 +344,51 @@ function Approach() {
 
 function Lab() {
   return (
-    <section id="lab" className="section wrap lab" aria-labelledby="lab-title">
-      <div className="kicker">
-        <i />
-        The lab
-      </div>
-      <div className="lab-grid">
-        <div>
+    <section id="lab" className="lab section" aria-labelledby="lab-title">
+      <div className="wrap lab-spread">
+        <div className="lab-copy">
           <h2 id="lab-title">
-            A robotics lab in
+            A lab for
             <br />
-            San Francisco.
+            <em>physical AI.</em>
           </h2>
           <p>
-            We study how machines can learn from physical experience. Our
-            long-term goal is to use that understanding to make scientific
-            discoveries.
+            Based in San Francisco, we study how machines learn from physical
+            experience. Our long-term goal is to turn that understanding into
+            scientific discoveries.
           </p>
           <a className="text-link" href={labLinks.profile}>
             Company profile <ArrowUpRight size={16} />
           </a>
+          <div className="backgrounds">
+            <span className="field">Team backgrounds</span>
+            <p>Google, Caltech, Anthropic, MIT, and Broadcom.</p>
+          </div>
         </div>
-        <article className="founder-note">
-          <span className="field">From the founder</span>
-          <h3>Can Flailing Fish Learn to Leap?</h3>
-          <p>
-            Shiva Mudide on creativity, scientific discovery, and the case for
-            embodied intelligence.
-          </p>
-          <a className="text-link" href={labLinks.essay}>
-            Read the essay <ArrowUpRight size={16} />
-          </a>
-        </article>
+        <a className="essay-plate" href={labLinks.essay}>
+          <div className="essay-byline">
+            <span>Founder’s essay</span>
+            <span>December 2026</span>
+          </div>
+          <h3>
+            Can Flailing Fish
+            <br />
+            <em>Learn to Leap?</em>
+          </h3>
+          <img
+            src="/art/essay-print.webp"
+            alt=""
+            width="840"
+            height="510"
+            loading="lazy"
+          />
+          <div className="essay-bottom">
+            <span>Shiva Mudide</span>
+            <span>
+              Read the essay <ArrowUpRight size={16} />
+            </span>
+          </div>
+        </a>
       </div>
     </section>
   )
@@ -426,21 +398,8 @@ function Footer() {
   return (
     <footer>
       <div className="wrap">
-        <div className="footer-top">
-          <div>
-            <div className="kicker">
-              <i />
-              Contact
-            </div>
-            <h2>Talk to the lab.</h2>
-          </div>
-          <ContactLink className="button button-light">
-            Contact the team
-          </ContactLink>
-        </div>
-        <div className="footer-bottom">
-          <Brand />
-          <span className="copyright">© 2026 Cerebra Labs</span>
+        <div className="footer-nav">
+          <ContactLink className="contact-line">Contact the lab</ContactLink>
           <nav aria-label="External profiles">
             <a href={labLinks.linkedIn}>
               LinkedIn <ArrowUpRight size={13} />
@@ -449,8 +408,14 @@ function Footer() {
               Y Combinator <ArrowUpRight size={13} />
             </a>
           </nav>
-          <a className="to-top" href="#top" aria-label="Back to top">
-            <ArrowUp size={18} />
+        </div>
+        <div className="footer-signature">
+          <Brand />
+        </div>
+        <div className="footer-foot">
+          <span>© 2026 Cerebra Labs</span>
+          <a href="#top">
+            Back to top <ArrowUp size={13} />
           </a>
         </div>
       </div>
@@ -473,8 +438,14 @@ function Brief({ item }) {
         <h1>{item.title}</h1>
         <p>{item.description}</p>
       </header>
-      <figure>
-        <img src={item.image} width="840" height="510" alt={item.alt} />
+      <figure className="brief-plate">
+        <img
+          style={{ viewTransitionName: 'plate-' + item.slug }}
+          src={item.image}
+          width="840"
+          height="510"
+          alt={item.alt}
+        />
         <figcaption>{item.caption}</figcaption>
       </figure>
       <div className="brief-body">
@@ -492,6 +463,7 @@ function Brief({ item }) {
           </a>
         </div>
       </div>
+      {item.slug === 'robot-manipulation' && <GraspViewer />}
       <a className="next-brief" href={'?research=' + next.slug}>
         <span>
           <span className="field">Next research area</span>
@@ -536,8 +508,7 @@ function App() {
           </div>
         ) : (
           <>
-            <Hero />
-            <Affiliations />
+            <GraspStudy />
             <Research />
             <Approach />
             <Lab />

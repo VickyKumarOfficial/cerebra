@@ -12,6 +12,18 @@ The illustrations use a custom finger pose, added fasteners, calibration marks,
 studio lighting, finishes, and a red-orange reference sphere. The cloud
 samples the posed mesh surfaces with the solid rendering's camera.
 
+Anatomy of a grasp
+
+study-reach.webp, study-contact.webp and study-hold.webp are hand-posed
+editorial illustrations of the same E3M5 CAD model. The study adds
+machined finger inlays, a modified thumb bearing, titanium and graphite
+finishes, macro studio lighting, and a vermilion reference sphere.
+
+study-motion.webp contains 20 poses from the same fixed camera. Each tile
+is 600 by 405 pixels. Read the 10-column, 2-row atlas from left to right,
+starting with the top row. Reach is frame 0, Contact is frame 9, and Hold
+is frame 19. The sphere lifts with the hand after the thumb closes.
+
 Upstream license
 
 
