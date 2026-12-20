@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.art-work/
+.qa/
+.DS_Store
