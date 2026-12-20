@@ -26,17 +26,6 @@ npm run preview
 
 Vite prints the local URL. Deploy the contents of dist/ to a static host at the domain root.
 
-## Sources
-
-- Research scope, founder and location: https://www.ycombinator.com/companies/nutation-research
-- Industry and official profile: https://www.linkedin.com/company/nutation-research/
-- Team backgrounds: https://www.nutationresearch.com/
-- Public contact form: https://www.nutationresearch.com/contact.html
-- Founder's essay: https://www.nutationresearch.com/blog-flailing-fish.html
-- Design references: https://www.sarvam.ai/ and https://niera.in/
-
-Cerebra Labs is the requested website branding. External source pages and the contact form use the existing Nutation Research name. Research illustrations explain ideas and do not present experimental measurements.
-
 ## Implementation and verification
 
 The homepage, Approach tabs, and research articles are in `src/main.jsx`. The research gallery is in `src/ResearchIndex.jsx`. The shareable `?research=` URLs work directly on a static host. `src/researchNavigation.js` carries the selected plate between views and restores the selected entry on Back. Research copy lives in `src/research.js`.
