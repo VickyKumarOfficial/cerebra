@@ -48,8 +48,14 @@
   display: grid;
   align-items: center;
 }
+.home .closing {
+  min-height: min(100svh, 950px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
 .project-start {
-  padding-block: clamp(52px, 6vw, 108px);
+  padding-block: clamp(48px, 6svh, 84px);
   border-bottom: 1px solid var(--color-line);
 }
 .home .footer-signature {
@@ -468,10 +474,11 @@
   .hero {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto 1fr;
-    min-height: min(980px, calc(100svh - var(--header-height)));
+    min-height: min(1050px, 100svh);
   }
   .cover-drawing {
     position: relative;
+    top: auto;
     grid-row: 1;
     width: min(115%, 720px);
     max-width: none;
@@ -549,6 +556,9 @@
   .price {
     border-top: 1px solid var(--color-line);
     padding-top: 18px;
+  }
+  .home .closing {
+    min-height: auto;
   }
   .project-start {
     padding-bottom: 42px;
