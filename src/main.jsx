@@ -15,6 +15,8 @@ import '@fontsource/instrument-serif/latin-400.css'
 import '@fontsource/ibm-plex-mono/latin-400.css'
 import { labLinks, research } from './research'
 import GraspStudy from './GraspStudy'
+import { useSmoothNavigation } from './motion'
+import { useResearchNavigation } from './researchNavigation'
 import '@fontsource/instrument-serif/latin-400-italic.css'
 import './styles.css'
 
@@ -165,7 +167,11 @@ function GraspViewer() {
 }
 
 function Research() {
-  const [selected, setSelected] = useState(research[0])
+  const [selected, setSelected] = useState(
+    () =>
+      research.find((item) => item.slug === history.state?.researchEntry) ||
+      research[0],
+  )
   return (
     <section
       className="section index-section"
@@ -185,6 +191,7 @@ function Research() {
             {research.map((item) => (
               <a
                 key={item.slug}
+                id={'entry-' + item.slug}
                 href={'?research=' + item.slug}
                 className={
                   'index-entry' + (selected === item ? ' is-current' : '')
@@ -194,6 +201,7 @@ function Research() {
               >
                 <img
                   className="entry-thumb"
+                  style={{ viewTransitionName: 'plate-' + item.slug }}
                   src={item.image}
                   alt=""
                   loading="lazy"
@@ -476,20 +484,24 @@ function Brief({ item }) {
 }
 
 function App() {
-  const slug = new URLSearchParams(window.location.search).get('research')
+  useSmoothNavigation()
+  const slug = useResearchNavigation()
   const item = research.find((r) => r.slug === slug)
   useEffect(() => {
-    if (item) {
-      document.title = item.title + ' | Cerebra Labs'
-      document.querySelector('meta[name="description"]').content =
-        item.description
-    }
-    // A direct section link can arrive before React has mounted its target.
-    if (window.location.hash)
-      document
-        .getElementById(window.location.hash.slice(1))
-        ?.scrollIntoView({ behavior: 'instant' })
+    document.title = item
+      ? item.title + ' | Cerebra Labs'
+      : 'Cerebra Labs — Embodied AI Research'
+    document.querySelector('meta[name="description"]').content =
+      item?.description ||
+      'Cerebra Labs is an embodied AI research lab studying how machines can learn through sight, touch, and movement.'
   }, [item])
+  useEffect(() => {
+    // Handle external deep links once React has mounted the initial document.
+    if (location.hash)
+      document
+        .getElementById(location.hash.slice(1))
+        ?.scrollIntoView({ behavior: 'instant' })
+  }, [])
   return (
     <div id="top">
       <a className="skip" href="#main">

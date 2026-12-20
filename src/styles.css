@@ -59,7 +59,9 @@ em {
   outline: 3px solid #df602f;
   outline-offset: 4px;
 }
-main:focus {
+main:focus,
+#top:focus,
+section[tabindex='-1']:focus {
   outline: 0;
 }
 .wrap {
@@ -1140,22 +1142,9 @@ footer {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .cover-copy h1 {
-    animation: cover-arrive 0.7s cubic-bezier(0.18, 0.78, 0.22, 1) both;
-  }
   .stage-text,
   .stage-image img {
     animation: plate-arrive 0.32s cubic-bezier(0.2, 0.75, 0.2, 1) both;
-  }
-  @keyframes cover-arrive {
-    from {
-      transform: translateY(12px);
-      opacity: 0.68;
-    }
-    to {
-      transform: translateY(0);
-      opacity: 1;
-    }
   }
   @keyframes plate-arrive {
     from {
@@ -1183,5 +1172,56 @@ footer {
     animation-duration: 0s !important;
     transition-duration: 0s !important;
     scroll-behavior: auto !important;
+  }
+}
+
+@media (max-width: 700px) {
+  .study-controls {
+    grid-template-columns: 1fr;
+    gap: 6px;
+    padding-block: 10px;
+  }
+  .pose-choices {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .pose-choices button {
+    gap: 7px;
+    min-height: 36px;
+  }
+  .film-still {
+    width: 38px;
+    height: 26px;
+  }
+  .transport {
+    width: 100%;
+    gap: 10px;
+    justify-content: flex-start;
+  }
+  .transport button {
+    width: 30px;
+    height: 30px;
+  }
+  .scrubber {
+    width: auto;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .scrubber label {
+    position: static;
+    clip-path: none;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    white-space: nowrap;
+  }
+  .scrubber input {
+    flex: 1;
+    width: 0;
+    min-width: 0;
+    height: 31px;
   }
 }

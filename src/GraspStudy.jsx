@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowDownRight, ArrowUpRight, Pause, Play } from 'lucide-react'
+import { gsap } from './motion'
 
 const poses = [
   {
@@ -75,17 +76,28 @@ function MotionFrame({ sheet, frame }) {
 }
 
 export default function GraspStudy() {
-  const [frame, setFrame] = useState(poses[1].frame)
+  const [openWithReach] = useState(
+    () =>
+      !location.hash &&
+      !history.state?.researchEntry &&
+      window.scrollY < 12 &&
+      !matchMedia('(prefers-reduced-motion: reduce)').matches,
+  )
+  const [frame, setFrame] = useState(
+    openWithReach ? poses[0].frame : poses[1].frame,
+  )
   const [playing, setPlaying] = useState(false)
   const [sheetImage, setSheetImage] = useState(null)
   const resume = useRef(null)
-  const current = useRef(poses[1].frame)
-  const animation = useRef(0)
+  const current = useRef(frame)
+  const animation = useRef(null)
+  const study = useRef(null)
+  const manual = useRef(false)
   const reduced = useRef(false)
   const pose = nearestPose(frame)
 
   function stop() {
-    cancelAnimationFrame(animation.current)
+    animation.current?.kill()
     setPlaying(false)
   }
 
@@ -98,7 +110,10 @@ export default function GraspStudy() {
       if (media.matches) show(nearestPose(current.current).frame)
     }
     const visibility = () => {
-      if (document.hidden) stop()
+      if (document.hidden) {
+        resume.current = current.current
+        stop()
+      }
     }
     reduced.current = media.matches
     media.addEventListener('change', preference)
@@ -109,6 +124,9 @@ export default function GraspStudy() {
     sheet.onload = () => {
       if (mounted) setSheetImage(sheet)
     }
+    sheet.onerror = () => {
+      if (mounted && !manual.current) show(poses[1].frame)
+    }
     sheet.src = atlas.src
     for (const still of poses) {
       const preload = new Image()
@@ -116,7 +134,7 @@ export default function GraspStudy() {
     }
     return () => {
       mounted = false
-      cancelAnimationFrame(animation.current)
+      animation.current?.kill()
       media.removeEventListener('change', preference)
       document.removeEventListener('visibilitychange', visibility)
     }
@@ -127,25 +145,87 @@ export default function GraspStudy() {
     setFrame(value)
   }
 
+  useLayoutEffect(() => {
+    const media = gsap.matchMedia(study.current)
+    media.add('(prefers-reduced-motion: no-preference)', () => {
+      gsap.from('.cover-copy h1 > *', {
+        y: 14,
+        opacity: 0.72,
+        stagger: 0.065,
+        duration: 0.7,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+      })
+    })
+    return () => media.revert()
+  }, [])
+
+  useEffect(() => {
+    if (!sheetImage) return
+    const media = gsap.matchMedia(study.current)
+    media.add('(prefers-reduced-motion: no-preference)', () => {
+      const dial = { frame: poses[1].frame }
+      let opening
+      if (
+        openWithReach &&
+        !manual.current &&
+        !document.hidden &&
+        window.scrollY < 12
+      ) {
+        const approach = { frame: poses[0].frame }
+        opening = gsap.to(approach, {
+          frame: poses[1].frame,
+          duration: 1.12,
+          ease: 'sine.inOut',
+          onUpdate: () => {
+            if (!manual.current && !document.hidden) show(approach.frame)
+          },
+        })
+      }
+      gsap.to(dial, {
+        frame: atlas.last,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: study.current,
+          start: 'top top',
+          end: 'bottom 34%',
+          scrub: 0.3,
+        },
+        onUpdate: () => {
+          if (
+            manual.current ||
+            document.hidden ||
+            (opening && dial.frame === poses[1].frame && opening.progress() < 1)
+          )
+            return
+          opening?.kill()
+          show(dial.frame)
+        },
+      })
+    })
+    return () => media.revert()
+  }, [sheetImage, openWithReach])
+
   function move(from, to, duration, playback = false) {
+    manual.current = true
     stop()
     if (!playback && (reduced.current || !sheetImage || from === to)) {
       show(to)
       return
     }
-    const start = performance.now()
+    const dial = { frame: from }
     setPlaying(playback)
-    function tick(time) {
-      const progress = Math.max(0, Math.min((time - start) / duration, 1))
-      const eased = playback
-        ? progress
-        : progress * progress * (3 - 2 * progress)
-      const next = progress === 1 ? to : from + (to - from) * eased
-      show(reduced.current ? nearestPose(next).frame : next)
-      if (progress < 1) animation.current = requestAnimationFrame(tick)
-      else setPlaying(false)
-    }
-    animation.current = requestAnimationFrame(tick)
+    animation.current = gsap.to(dial, {
+      frame: to,
+      duration: duration / 1000,
+      ease: playback ? 'none' : 'power2.inOut',
+      onUpdate: () =>
+        show(reduced.current ? nearestPose(dial.frame).frame : dial.frame),
+      onComplete: () => {
+        show(to)
+        setPlaying(false)
+      },
+    })
   }
 
   function play() {
@@ -165,7 +245,7 @@ export default function GraspStudy() {
 
   const intermediate = sheetImage && frame !== pose.frame
   return (
-    <section className="study" aria-labelledby="hero-title">
+    <section ref={study} className="study" aria-labelledby="hero-title">
       <div className="exposure">
         <div className="stage-light" aria-hidden="true"></div>
         <div className="hand-assembly">
@@ -256,6 +336,7 @@ export default function GraspStudy() {
                   (atlas.last + 1)
                 }
                 onChange={(e) => {
+                  manual.current = true
                   stop()
                   resume.current = Number(e.target.value)
                   show(resume.current)
