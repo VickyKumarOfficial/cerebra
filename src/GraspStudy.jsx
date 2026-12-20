@@ -131,13 +131,13 @@ export default function GraspStudy({ selection, studyRef, visible, reduced }) {
       className="grasp-player"
       aria-labelledby="film-label"
     >
-      <figcaption id="film-label">
+      <div className="pose-label" id="film-label">
         {poses.map((label) => (
           <span key={label.name} aria-hidden={label !== pose}>
             {label.name}
           </span>
         ))}
-      </figcaption>
+      </div>
       <div className="film-gate" role="img" aria-label={pose.description}>
         <img
           className="study-hand"

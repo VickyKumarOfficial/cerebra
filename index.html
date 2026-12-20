@@ -1,7 +1,11 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-type="product" data-buttons="arrow" data-motion="live">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      document.documentElement.classList.add('m-enter')
+      setTimeout(() => document.documentElement.classList.add('m-enter-done'), 700)
+    </script>
     <style>
       @view-transition {
         navigation: auto;
@@ -13,13 +17,21 @@
       }
     </style>
     <link rel="icon" href="/mark.svg" type="image/svg+xml" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#131312" />
+    <link rel="stylesheet" href="/assets/motion/motion.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#121211" />
+    <meta name="site-kind" content="tech" />
+    <meta name="page-type" content="product" />
     <meta
       name="description"
-      content="Cerebra Labs is an embodied AI research lab studying how machines can learn through sight, touch, and movement."
+      content="Explore Cerebra Labs’ work on robot manipulation and world models. Compare project plans for robotics teams and discuss a task with the lab."
     />
-    <title>Cerebra Labs — Embodied AI Research</title>
+    <title>Cerebra Labs — Physical AI for robotics</title>
+    <meta property="og:title" content="Cerebra Labs — Physical AI for robotics" />
+    <meta property="og:description" content="Explore Cerebra Labs’ work on robot manipulation and world models. Compare project plans for robotics teams and discuss a task with the lab." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/art/share.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
     <div id="root"></div>

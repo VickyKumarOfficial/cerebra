@@ -23,6 +23,9 @@ study-contact-points.webp samples the Contact pose from the same camera.
 study-contact-infill.webp widens those samples and reveals the original metal
 and sphere finishes between them. Both retain the Contact still's alpha mask.
 
+The study-contact images in small/ are resized copies of these three layers.
+share.jpg is a cropped studio composition using the Contact render.
+
 study-motion.webp contains 58 rendered poses from the same fixed camera.
 Each tile is 600 by 405 pixels. Read the 10-column, 6-row atlas from left
 to right, starting with the top row. The last two tiles are empty. Reach

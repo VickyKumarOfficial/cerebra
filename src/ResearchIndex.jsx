@@ -42,7 +42,7 @@ function ResearchFigure({ item, request = 0 }) {
         <img
           className="visible-plate"
           src={item.image}
-          alt=""
+          alt={item.filmCaption}
           loading="lazy"
           width="840"
           height="510"
@@ -64,7 +64,6 @@ function ResearchFigure({ item, request = 0 }) {
           }}
         />
       </a>
-      <figcaption>{item.filmCaption}</figcaption>
     </figure>
   )
 }
@@ -77,7 +76,7 @@ export default function Research() {
       research[0],
   )
   const [expanded, setExpanded] = useState(
-    () => history.state?.researchPreview || null,
+    () => history.state?.researchPreview === undefined ? research[0].slug : history.state.researchPreview,
   )
   const [request, setRequest] = useState(0)
   const [description, setDescription] = useState(null)
@@ -123,8 +122,8 @@ export default function Research() {
         <div className="index-heading">
           <h2 id="research-title">Research index.</h2>
           <p>
-            Our work connects robot movement, world models, and scientific
-            discovery.
+            We study how robots combine what they see with what they feel,
+            and how they use that knowledge to act.
           </p>
         </div>
         <div className="index-spread">
@@ -156,7 +155,7 @@ export default function Research() {
                     >
                       <img
                         className="entry-thumb"
-                        src={item.image}
+                        src={item.image.replace('/art/', '/art/small/')}
                         alt=""
                         loading="lazy"
                         style={{

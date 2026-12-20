@@ -4,6 +4,7 @@ import {
   ArrowRight,
   ArrowLeft,
   ArrowUp,
+  ArrowUpRight,
   Box,
   Grip,
   Menu,
@@ -20,13 +21,16 @@ import { useSmoothNavigation, useVisibleElement, useMediaQuery } from './motion'
 import { useResearchNavigation } from './researchNavigation'
 import '@fontsource/instrument-serif/latin-400-italic.css'
 import './styles.css'
+import { pages } from './pages'
+import { About, Contact, Pricing, ProjectStart, Solutions } from './Projects'
+import './projects.css'
 
 function Brand() {
   return (
     <a
       className="brand inline-flex items-center"
       aria-label="Cerebra Labs home"
-      href="./"
+      href="/"
     >
       <span className="brand-mark" aria-hidden="true" />
       <span>Cerebra Labs</span>
@@ -34,13 +38,17 @@ function Brand() {
   )
 }
 
-const sections = [
-  ['Research', 'research'],
-  ['Approach', 'approach'],
-  ['The lab', 'lab'],
+const navigation = [
+  ['Solutions', '/solutions/'],
+  ['Research', '/#research'],
+  ['Pricing', '/pricing/'],
+  ['About', '/about/'],
 ]
 
-function Header() {
+const contactLink = [import.meta.env.VITE_CONTACT_EMAIL ? 'Contact us' : 'Plan a project', '/contact/']
+const pageName = location.pathname.replace(/\/index\.html$/, '').split('/')[1] || ''
+
+function Header({ researchOpen }) {
   const [open, setOpen] = useState(false)
   const trigger = useRef(null)
   useEffect(() => {
@@ -51,7 +59,7 @@ function Header() {
         trigger.current?.focus()
       }
     }
-    const wide = window.matchMedia('(min-width: 701px)')
+    const wide = window.matchMedia('(min-width: 901px)')
     const closeMenu = () => setOpen(false)
     document.addEventListener('keydown', closeOnEscape)
     wide.addEventListener('change', closeMenu)
@@ -60,17 +68,26 @@ function Header() {
       wide.removeEventListener('change', closeMenu)
     }
   }, [open])
+  function current(href) {
+    if (researchOpen) return href === '/#research' ? 'page' : undefined
+    return href === '/' + pageName + '/' ? 'page' : undefined
+  }
   return (
-    <header className="header">
+    <header className="header" onBlur={(event) => {
+      if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false)
+    }}>
       <div className="wrap header-inner flex items-center justify-between">
         <Brand />
         <nav className="desktop-nav flex items-center" aria-label="Primary">
-          {sections.map(([name, id]) => (
-            <a key={id} href={'./#' + id}>
+          {navigation.map(([name, href]) => (
+            <a key={href} href={href} aria-current={current(href)}>
               {name}
             </a>
           ))}
         </nav>
+        <a className="nav-contact" href={contactLink[1]} aria-current={current(contactLink[1])}>
+          {contactLink[0]} <ArrowUpRight size={16} />
+        </a>
         <button
           className="menu-button"
           ref={trigger}
@@ -89,8 +106,8 @@ function Header() {
         aria-label="Mobile"
         hidden={!open}
       >
-        {sections.map(([name, id]) => (
-          <a key={id} href={'./#' + id} onClick={() => setOpen(false)}>
+        {[...navigation, contactLink].map(([name, href]) => (
+          <a key={href} href={href} aria-current={current(href)} onClick={() => setOpen(false)}>
             {name}
             <ArrowRight size={17} />
           </a>
@@ -324,68 +341,14 @@ function Approach() {
   )
 }
 
-function Lab() {
+function Footer({ home }) {
   return (
-    <section id="lab" className="lab section" aria-labelledby="lab-title">
-      <div className="wrap lab-spread">
-        <div className="lab-copy">
-          <p className="section-name">The lab</p>
-          <h2 id="lab-title">Learning from the physical world.</h2>
-          <p className="lab-statement">
-            Cerebra Labs studies how machines learn through experience. In San
-            Francisco, our team is working toward AI that can design an
-            experiment and learn from the result.
-          </p>
-          <dl className="lab-directory">
-            <div>
-              <dt>Founder</dt>
-              <dd>Shiva Mudide</dd>
-            </div>
-            <div>
-              <dt>Team backgrounds</dt>
-              <dd>Google, Caltech, Anthropic, MIT, and Broadcom</dd>
-            </div>
-          </dl>
-        </div>
-        <figure className="essay-plate">
-          <div className="publication-scene">
-            <div className="essay-volume">
-              <div className="volume-face">
-                <div className="volume-imprint">Cerebra Labs</div>
-                <h3>
-                  Can Flailing Fish
-                  <br />
-                  <em>Learn to Leap?</em>
-                </h3>
-                <img
-                  src="/art/leaping-fish.webp"
-                  alt=""
-                  width="880"
-                  height="500"
-                  loading="lazy"
-                />
-                <div className="volume-author">Shiva Mudide</div>
-              </div>
-            </div>
-          </div>
-          <figcaption className="essay-caption">
-            <span>
-              Founder’s essay <time dateTime="2026-12-01">December 2026</time>
-            </span>
-          </figcaption>
-        </figure>
-      </div>
-    </section>
-  )
-}
-
-function Footer() {
-  return (
-    <footer>
+    <footer className="closing">
+      {home && <ProjectStart />}
       <div className="wrap">
         <nav className="footer-nav" aria-label="Footer">
-          {sections.map(([name, id]) => (
-            <a key={id} href={'./#' + id}>{name}</a>
+          {[...navigation, ['Approach', '/#approach'], contactLink].map(([name, href]) => (
+            <a key={href} href={href}>{name}</a>
           ))}
         </nav>
         <div className="footer-signature">
@@ -440,6 +403,9 @@ function Brief({ item }) {
         </div>
       </div>
       {item.slug === 'robot-manipulation' && <GraspViewer />}
+      <a className="text-link" href="/solutions/">
+        See robotics solutions <ArrowRight size={16} />
+      </a>
       <a className="next-brief" href={'?research=' + next.slug}>
         <span>
           <span className="field">Next research area</span>
@@ -451,17 +417,21 @@ function Brief({ item }) {
   )
 }
 
+const sitePages = { solutions: Solutions, pricing: Pricing, about: About, contact: Contact }
+
 function App() {
   useSmoothNavigation()
   const slug = useResearchNavigation()
-  const item = research.find((r) => r.slug === slug)
+  const item = !pageName && research.find((r) => r.slug === slug)
+  const Page = sitePages[pageName]
   useEffect(() => {
-    document.title = item
-      ? item.title + ' | Cerebra Labs'
-      : 'Cerebra Labs — Embodied AI Research'
+    const page = item || pages[pageName]
+    document.title = page
+      ? page.title + ' | Cerebra Labs'
+      : 'Cerebra Labs — Physical AI for robotics'
     document.querySelector('meta[name="description"]').content =
-      item?.description ||
-      'Cerebra Labs is an embodied AI research lab studying how machines can learn through sight, touch, and movement.'
+      page?.description ||
+      'Explore Cerebra Labs’ work on robot manipulation and world models. Compare project plans for robotics teams and discuss a task with the lab.'
   }, [item])
   useEffect(() => {
     // Handle external deep links once React has mounted the initial document.
@@ -471,13 +441,15 @@ function App() {
         ?.scrollIntoView({ behavior: 'instant' })
   }, [])
   return (
-    <div id="top">
+    <div id="top" className={!slug && !Page ? 'home' : undefined}>
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <Header />
+      <Header researchOpen={Boolean(item)} />
       <main id="main" tabIndex="-1">
-        {item ? (
+        {Page ? (
+          <Page />
+        ) : item ? (
           <Brief item={item} />
         ) : slug ? (
           <div className="wrap brief">
@@ -491,11 +463,10 @@ function App() {
             <Hero />
             <Research />
             <Approach />
-            <Lab />
           </>
         )}
       </main>
-      <Footer />
+      <Footer home={!slug && !Page} />
     </div>
   )
 }

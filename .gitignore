@@ -2,5 +2,9 @@ node_modules/
 dist/
 .art-work/
 .qa/
+.taste-skill/
+.env
+.env.*
+!.env.example
 .DS_Store
 __pycache__/
