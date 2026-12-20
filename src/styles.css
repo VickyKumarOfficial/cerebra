@@ -606,14 +606,26 @@ h2 em {
 }
 .stage-tabs button {
   position: relative;
+  display: grid;
+  place-items: center;
   padding-block: 12px;
   color: #bdc8bc;
   font-size: 14px;
   font-weight: 500;
 }
+.stage-tabs button::after,
+.stage-tabs button > span {
+  grid-area: 1 / 1;
+}
+.stage-tabs button::after {
+  /* Reserve the bold label width throughout the underline's travel. */
+  content: attr(data-label);
+  font-weight: 700;
+  visibility: hidden;
+}
 .stage-tabs button[aria-selected='true'] {
   color: #fff9e9;
-  font-weight: 650;
+  font-weight: 700;
 }
 .phase-underline {
   position: absolute;
@@ -627,8 +639,8 @@ h2 em {
 }
 @media (prefers-reduced-motion: no-preference) {
   .phase-underline {
-    --lead: 0.34s cubic-bezier(0.18, 0.78, 0.22, 1);
-    --trail: 0.49s cubic-bezier(0.42, 0, 0.24, 1.14) 0.13s;
+    --lead: 0.3s cubic-bezier(0.18, 0.78, 0.22, 1);
+    --trail: 0.38s cubic-bezier(0.28, 0.08, 0.24, 1.1) 0.04s;
   }
   .phase-underline[data-direction='right'] {
     transition:

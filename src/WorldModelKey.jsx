@@ -11,10 +11,20 @@ export default function WorldModelKey({ player, showingFilm = false }) {
   useEffect(() => {
     if (!showingFilm) return
     const video = player.current
-    function readTime() {
-      setCue(cues.findLastIndex((item) => video.currentTime >= item.at))
+    function showAt(time) {
+      setCue(cues.findLastIndex((item) => time >= item.at))
     }
+    const readTime = () => showAt(video.currentTime)
     readTime()
+    if (video.requestVideoFrameCallback) {
+      let request
+      function onFrame(_, frame) {
+        showAt(frame.mediaTime)
+        request = video.requestVideoFrameCallback(onFrame)
+      }
+      request = video.requestVideoFrameCallback(onFrame)
+      return () => video.cancelVideoFrameCallback(request)
+    }
     video.addEventListener('timeupdate', readTime)
     video.addEventListener('seeked', readTime)
     return () => {

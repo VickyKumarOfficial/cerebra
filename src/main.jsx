@@ -226,33 +226,27 @@ function PhaseUnderline({ phase, buttons, animate }) {
 }
 
 function Approach() {
-  const [selected, setSelected] = useState(0)
-  const [phase, setPhase] = useState(0)
+  const [selection, setSelection] = useState({ index: 0, followTabs: false })
+  const [focusedTab, setFocusedTab] = useState(null)
+  const selected = selection.index
   const buttons = useRef([])
   const navigation = useRef(null)
   const study = useRef(null)
   const tabsVisible = useVisibleElement(navigation)
   const studyVisible = useVisibleElement(study)
-  const inView = tabsVisible || studyVisible
+  const inView = tabsVisible || (selection.followTabs && studyVisible)
   const reduced = useMediaQuery('(prefers-reduced-motion: reduce)')
-  const illustratedPhase = reduced ? selected : phase
 
   useEffect(() => {
-    if (reduced) {
-      setPhase(selected)
-      return
-    }
-    if (!inView) return
-    const timer = window.setTimeout(
-      () => setPhase((phase + 1) % stages.length),
-      2000,
-    )
+    if (reduced || !inView) return
+    const timer = window.setTimeout(() => {
+      setSelection({ ...selection, index: (selection.index + 1) % stages.length })
+    }, 2000)
     return () => window.clearTimeout(timer)
-  }, [inView, reduced, phase, selected])
+  }, [inView, reduced, selection])
 
   function select(next) {
-    setSelected(next)
-    setPhase(next)
+    setSelection({ index: next, followTabs: true })
   }
   function navigate(event, current) {
     const next = {
@@ -297,18 +291,21 @@ function Approach() {
                   type="button"
                   aria-selected={i === selected}
                   aria-controls="stage-panel"
-                  tabIndex={i === selected ? 0 : -1}
+                  tabIndex={i === (focusedTab ?? selected) ? 0 : -1}
+                  data-label={s.name}
                   ref={(el) => {
                     buttons.current[i] = el
                   }}
                   onKeyDown={(e) => navigate(e, i)}
+                  onFocus={() => setFocusedTab(i)}
+                  onBlur={() => setFocusedTab(null)}
                   onClick={() => select(i)}
                 >
-                  {s.name}
+                  <span>{s.name}</span>
                 </button>
               ))}
               <PhaseUnderline
-                phase={illustratedPhase}
+                phase={selected}
                 buttons={buttons}
                 animate={!reduced && tabsVisible}
               />
@@ -334,7 +331,7 @@ function Approach() {
           </div>
         </div>
         <GraspStudy
-          stage={illustratedPhase}
+          selection={selection.followTabs || reduced ? selection : null}
           studyRef={study}
           visible={studyVisible}
           reduced={reduced}

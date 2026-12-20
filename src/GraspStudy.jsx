@@ -22,6 +22,14 @@ const poses = [
   },
 ]
 const atlas = { src: '/art/study-motion.webp', columns: 10, rows: 6 }
+const lastFrame = poses[2].frame
+const cycleLength = lastFrame + 14
+
+function movementAt(frame) {
+  if (frame < 14 || frame >= lastFrame + 7) return 0
+  if (frame < 42) return 1
+  return 2
+}
 
 function MotionFrame({ sheet, frame }) {
   const surface = useRef(null)
@@ -31,18 +39,32 @@ function MotionFrame({ sheet, frame }) {
     const context = surface.current.getContext('2d')
     if (!context) return
     context.clearRect(0, 0, width, height)
-    // Every exposure is an actual pose. Use one tile to keep fingertip edges sharp.
-    context.drawImage(
-      sheet,
-      (frame % atlas.columns) * width,
-      Math.floor(frame / atlas.columns) * height,
-      width,
-      height,
-      0,
-      0,
-      width,
-      height,
-    )
+    function drawTile(index) {
+      context.drawImage(
+        sheet,
+        (index % atlas.columns) * width,
+        Math.floor(index / atlas.columns) * height,
+        width,
+        height,
+        0,
+        0,
+        width,
+        height,
+      )
+    }
+    if (frame <= lastFrame) {
+      drawTile(frame)
+      return
+    }
+    // Dissolve from Hold into the next Reach at the end of the film.
+    const blend = (frame - lastFrame) / (cycleLength - lastFrame)
+    context.save()
+    context.globalAlpha = 1 - blend
+    drawTile(lastFrame)
+    context.globalCompositeOperation = 'lighter'
+    context.globalAlpha = blend
+    drawTile(0)
+    context.restore()
   }, [sheet, frame, width, height])
   return (
     <canvas
@@ -55,11 +77,12 @@ function MotionFrame({ sheet, frame }) {
   )
 }
 
-export default function GraspStudy({ stage, studyRef, visible, reduced }) {
-  const pose = poses[stage]
-  const [frame, setFrame] = useState(pose.frame)
+export default function GraspStudy({ selection, studyRef, visible, reduced }) {
+  const [frame, setFrame] = useState(0)
+  const pose = poses[movementAt(frame)]
   const [sheet, setSheet] = useState(null)
-  const dial = useRef({ frame: pose.frame })
+  const dial = useRef({ frame: 0 })
+  const filmTime = useRef(0)
 
   useEffect(() => {
     if (reduced || sheet) return
@@ -92,26 +115,52 @@ export default function GraspStudy({ stage, studyRef, visible, reduced }) {
 
   useLayoutEffect(() => {
     const value = dial.current
-    if (
-      reduced ||
-      !visible ||
-      !sheet ||
-      Math.round(value.frame) === pose.frame
-    ) {
-      value.frame = pose.frame
-      setFrame(pose.frame)
+    const draw = () => setFrame(Math.round(value.frame) % cycleLength)
+    if (!selection) {
+      if (!visible || reduced) return
+      const film = gsap.timeline({
+        paused: true,
+        repeat: -1,
+        defaults: { ease: 'sine.inOut' },
+        onUpdate: draw,
+      })
+      film
+        .set(value, { frame: 0 }, 0)
+        .to(value, { frame: poses[1].frame, duration: 1.55 }, 0.22)
+        .to(value, { frame: lastFrame, duration: 1.6 }, 2.05)
+        .to(value, { frame: cycleLength, duration: 0.5 }, 4.3)
+      film.play(filmTime.current)
+      return () => {
+        filmTime.current = film.time()
+        film.kill()
+      }
+    }
+
+    const target = poses[selection.index].frame
+    const current = value.frame % cycleLength
+    const displayed = Math.round(current) % cycleLength
+    if (reduced || !visible || !sheet) {
+      value.frame = target
+      draw()
       return
     }
-    const tween = gsap.to(value, {
-      frame: pose.frame,
-      duration: 1.08,
-      ease: 'sine.inOut',
-      onUpdate: () => setFrame(Math.round(value.frame)),
-    })
-    return () => {
-      tween.kill()
+    if (movementAt(displayed) === selection.index) {
+      // Keep the current movement still. A mid-dissolve holds its clean key pose.
+      if (displayed > lastFrame) {
+        value.frame = target
+        draw()
+      }
+      return
     }
-  }, [pose, reduced, visible, sheet])
+    const distance = (target - current + cycleLength) % cycleLength
+    const tween = gsap.to(value, {
+      frame: value.frame + distance,
+      duration: Math.min(1.35, Math.max(0.28, distance / 35)),
+      ease: 'sine.inOut',
+      onUpdate: draw,
+    })
+    return () => tween.kill()
+  }, [selection, reduced, visible, sheet])
 
   const moving = sheet && !reduced && visible && frame !== pose.frame
   return (
