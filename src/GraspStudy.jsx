@@ -89,12 +89,16 @@ export default function GraspStudy({ selection, studyRef, visible, reduced }) {
       if (elapsed < 0) return
       previous = time
       remaining -= elapsed
-      if (selection && remaining <= 0.5 / fps) {
+      if (selection && remaining <= 1.05 / fps) {
         video.pause()
+        // A callback can arrive after the next frame was queued. Land inside
+        // the requested exposure, including frame zero on a forward wrap.
+        video.currentTime = (poses[selection.index].key + 0.1) / fps
         video.playbackRate = 1
         heldMovement.current = selection.index
         setMovement(selection.index)
       } else {
+        if (selection && remaining < 0.18) video.playbackRate = 1
         setMovement(movementAt(time))
       }
     }
