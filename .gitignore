@@ -3,3 +3,4 @@ dist/
 .art-work/
 .qa/
 .DS_Store
+__pycache__/
