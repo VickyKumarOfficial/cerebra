@@ -57,9 +57,17 @@ uv run --script scripts/manipulation_scene.py both
 uv run --script scripts/crystal_study.py both
 ```
 
-The Approach tabs cycle every 3.5 seconds while visible. The bold label, underline, and explanation follow the selected tab. The trailing edge of the underline starts 40 ms after the leading edge. In `src/GraspStudy.jsx`, the hand plays an independent 3.84-second loop at 25 exposures per second. It reaches, closes, lifts, lowers the sphere, and opens its fingers for the next reach. Only a mouse, touch, or keyboard selection hands control of the film to the tabs. Choosing the movement already on screen holds it. Any other selection advances the hand to the requested pose in forward order. A choice starts a fresh 3.5-second interval. Timers suspend offscreen and in hidden documents. Reduced motion uses manual tabs and matching stills.
+The Approach tabs rotate every 3.5 seconds while visible. The selected label becomes bold and its explanation opens. The orange underline starts moving its trailing edge 40 ms after its leading edge.
 
-The hand loads two WebP sheets near Approach when motion is enabled. The first holds 58 exposures of the grasp in rows of ten. The second holds 38 distinct exposures of the return movement in rows of eight. The tiles are 600 × 405 pixels. A single canvas presents the entire loop. The key poses use full-resolution stills when held.
+The tabletop grasp in `src/GraspStudy.jsx` plays an eight-second, 24 fps film independently until a visitor selects a tab. The hand reaches for a sphere resting on limestone. The camera moves closer as the thumb and four fingers wrap around the sphere, then widens to show the wrist turning palm-up. The hand sets the sphere down and withdraws into the start of the next grasp.
+
+Clicking or using an arrow key starts a fresh 3.5-second interval. Selecting the movement on screen holds the film in place. Selecting another movement plays forward to its pose, including the set-down and next reach when the target is on the next loop. Subsequent automatic tab changes use the same forward path. The three reference frames are 0 (Reach), 67 (Contact), and 111 (Action). A reduced-motion preference uses the corresponding WebP stills and manual tabs. The film pauses offscreen and in hidden documents.
+
+To rebuild the shot, use the Shadow Hand model revision in `public/art/CREDITS.txt` and run the command below with the path to its `shadow_hand` directory. The generator uses Blender, FFmpeg and the same pinned Python environment as the research films.
+
+```sh
+uv run --script scripts/grasp_cycle.py --cad /path/to/mujoco_menagerie/shadow_hand
+```
 
 `src/motion.js` connects Lenis wheel scrolling to the GSAP ticker. Touch scrolling stays native. Research entries retain shared-image navigation, focus restoration, and the manipulation article’s Solid and Points inspection.
 
@@ -71,8 +79,8 @@ Open the local production preview using the commands above.
 
 1. Watch the dotted hero resolve into a solid hand in two sweeps. Check that the 1% move begins after the second sweep and settles without looping. Follow Inspect the hand to open the Solid and Points comparison in the manipulation article.
 2. Hover and focus each research entry. Watch the two views merge and the cup lift, the gripper move the displaced cube, and the detector pattern appear before the crystal’s internal structure. Check that each picture is free of text and playback controls. On a phone, expand each thumbnail, open the article, and use Back. Check the restored row, focus and expanded illustration.
-3. Navigate to Approach. Leave the tabs untouched for eight seconds. Check that the hand keeps moving through each tab change and both loop boundaries. During Reach, click Action. Check that the hand passes through Contact and holds the sphere. Click Reasoning from Hold. Watch it release the sphere and advance to Contact on the next grasp. Reselect Reasoning and check that Contact holds for another 3.5 seconds. Use Left, Right, Home, and End to interrupt the sequence. Verify the pose, label, focus, and underline alignment after a resize.
-4. Enable reduced motion and reload. Check the solid hero, static research posters, and manual model tabs. Check that the films and motion atlas stay off the network path.
+3. Navigate to Approach and watch a full loop without touching the tabs. Check the grounded sphere, slower reach, closer view at contact, full-hand grip, palm-up turn, set-down, and release. Check that tab changes every 3.5 seconds leave the film running. During Reach, click Action. Wait for the palm-up pose. Click Reasoning and check that the hand sets the sphere down before reaching Contact on the next grasp. Reselect Reasoning and check that Contact holds. Exercise Left, Right, Home, and End and check focus, underline alignment, and the word in the film.
+4. Enable reduced motion and reload. Check the solid hero, research posters, and manually selected grasp stills. The film files should stay off the network path.
 5. Check mobile navigation, the founder and essay links, article refresh, and the existing contact service. Inspect the homepage at 320, 390, 700, 701, 768, 1024, and 1440 CSS pixels.
 
 Browser checks cover the production build at seven viewport widths, animated research selections, restored focus and phone expansion on Back, independent hand playback, 3.5-second tab rotation, manual pose selection, reduced motion, and the absence of transport controls. Phone checks use browser viewports.

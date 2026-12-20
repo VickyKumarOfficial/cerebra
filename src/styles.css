@@ -260,7 +260,7 @@ section[tabindex='-1']:focus {
 .hero-hand,
 .scan-light,
 .study-hand,
-.motion-frame {
+.study-film {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -643,24 +643,15 @@ h2 em {
 .film-gate {
   grid-area: 1 / 1;
   position: relative;
-  aspect-ratio: 1.52;
+  aspect-ratio: 3 / 2;
   overflow: hidden;
-  isolation: isolate;
 }
-.film-gate::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: url('/art/print-stock.webp') center/380px repeat;
-  mix-blend-mode: multiply;
-  opacity: 0.42;
+.study-film {
+  opacity: 0;
+  pointer-events: none;
 }
-.film-negative {
-  position: absolute;
-  left: max(15%, 92px);
-  top: 0;
-  width: 95%;
-  aspect-ratio: 1.48;
+.study-film.is-visible {
+  opacity: 1;
 }
 .grasp-player figcaption {
   display: grid;
@@ -1303,9 +1294,6 @@ footer {
   .lab-copy h2 {
     font-size: clamp(53px, 6.4vw, 68px);
   }
-  .film-gate {
-    aspect-ratio: 1.24;
-  }
   .lab-spread {
     gap: 34px;
   }
@@ -1354,9 +1342,6 @@ footer {
   }
   .stage-text p {
     font-size: 14px;
-  }
-  .film-gate {
-    aspect-ratio: 1.52;
   }
   .lab-copy h2 {
     max-width: 12ch;

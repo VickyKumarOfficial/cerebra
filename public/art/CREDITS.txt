@@ -34,6 +34,15 @@ The hand lowers the sphere, releases its grip, and withdraws in an arc.
 The tiles are 600 by 405 pixels in rows of eight. Together the two sheets
 form a forward loop of 96 exposures.
 
+Tabletop grasp
+
+grasp-cycle.mp4, grasp-reach.webp, grasp-contact.webp and grasp-action.webp
+use the same Apache-2.0 Shadow Hand E3M5 model and Menagerie revision credited
+above. The illustration adds fitted finger poses, joint fasteners, side inlays,
+an arm extension, studio materials, camera movement and a limestone tabletop.
+The 24 fps loop contains 192 frames. The three stills share frames 0, 67 and
+111 respectively. The local Blender generator is scripts/grasp_cycle.py.
+
 Upstream license
 
 
