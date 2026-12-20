@@ -97,7 +97,51 @@ def discovery():
     save(image, "discovery.webp")
 
 
+def model_diagrams():
+    """Conceptual signal paths, a shared state space, and a motor trajectory."""
+    for name in ["perception", "reasoning", "action"]:
+        image = paper([30, 49, 76])
+        draw = ImageDraw.Draw(image)
+        for x in range(0, W, 55):
+            for y in range(0, H, 55):
+                draw.ellipse((x, y, x+3, y+3), fill="#4c627a")
+        if name == "perception":
+            for channel in range(5):
+                x = np.linspace(80, 1580, 650)
+                t = (x-80)/1500
+                gain = np.cos(t*np.pi/2)**2
+                wave = np.sin(2*np.pi*t*(5+channel)+channel)*np.cos(16*t)
+                center = 490+(channel-2)*125*gain
+                y = center+wave*(37+channel*5)*gain
+                draw.line(list(zip(x,y)), fill=["#ff9a75","#b0c6ed","#8fa9df","#91c9c0","#ecceab"][channel], width=5)
+                draw.ellipse((x[0]-7,y[0]-7,x[0]+7,y[0]+7), fill="#eff6ff")
+            draw.ellipse((1559,469,1601,511), outline="#f4c5af", width=5)
+        elif name == "reasoning":
+            centers = np.array([[190,510],[455,355],[455,650],[750,200],[750,495],[750,765],
+                                [1015,335],[1015,640],[1270,435],[1270,710],[1495,515]])
+            edges = [(0,1),(0,2),(1,3),(1,4),(2,4),(2,5),(3,6),(4,6),(4,7),(5,7),(6,8),(7,8),(7,9),(8,10),(9,10)]
+            path = [(0,2),(2,4),(4,6),(6,8),(8,10)]
+            for edge in edges:
+                a,b = centers[list(edge)]
+                draw.line([tuple(a),tuple(b)], fill="#ff9870" if edge in path else "#687e98", width=5 if edge in path else 3)
+            for idx,(x,y) in enumerate(centers):
+                draw.ellipse((x-19,y-19,x+19,y+19), fill="#243d5e", outline="#d9e4f5",width=4)
+                if idx in (0,2,4,6,8,10): draw.ellipse((x-7,y-7,x+7,y+7),fill="#ffac88")
+        else:
+            for i in range(11):
+                t = np.linspace(0, 1, 300)
+                x = 120 + 1420*t
+                y = 690 - 390*t + np.sin(t*np.pi*2.4)*100 + (i-5)*(15+np.sin(t*np.pi)*9)
+                draw.line(list(zip(x,y)), fill="#ffa580" if i == 5 else "#8ba8c9", width=6 if i == 5 else 2)
+                if i == 5:
+                    for idx in [0,60,125,205,299]:
+                        px,py=x[idx],y[idx]
+                        draw.ellipse((px-10,py-10,px+10,py+10),fill="#f5d0b4")
+        save(image, name+".webp")
+
+
 if __name__ == "__main__":
     world()
     manipulation()
     discovery()
+    model_diagrams()
