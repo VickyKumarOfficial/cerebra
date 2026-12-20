@@ -47,7 +47,7 @@ The theme and responsive layouts live in `src/styles.css`. The dark studio cover
 
 Each Research index illustration has a 3.6-second silent H.264 clip. Sensory traces meet on the copper loop, a cube moves through its previous poses, and a scan reveals an illustrative intensity field. Hover or focus a desktop entry to select its film. On a phone, the thumbnail expands its illustration below the row and the title opens the article. Only the visible selection loads its film. Reduced motion keeps the illustrated poster. Regenerate the clips with `python3 scripts/research_motion.py` using Python, NumPy, Pillow, and FFmpeg with libx264.
 
-Approach advances every two seconds while its tabs or hand illustration are visible. Perception, Reasoning, and Action select Reach, Contact, and Hold in `src/GraspStudy.jsx`. The pose title uses the section’s display typeface. Focusing a tab or its text holds the selection for reading. Leaving keyboard focus lets the cycle resume. Reduced motion keeps the tabs manual and changes poses instantly.
+Approach tabs change the explanation on click or keyboard selection. Separately, the orange underline and illustrated grasp advance every two seconds while the section’s tabs or hand are visible. The underline stretches toward the next label before its trailing edge catches up. In `src/GraspStudy.jsx`, Reach, Contact, and Hold crossfade during pose changes. Choosing a tab brings the illustration to that stage and leaves the selected explanation in place. Reduced motion keeps the underline and still hand on the selected tab.
 
 The hand’s 1.51 MiB WebP atlas loads near Approach when motion is enabled. Its 6000 × 2430 sheet holds 58 rendered exposures in rows of ten. Each tile is 600 × 405 pixels. The three key poses use full-resolution stills. Interrupted gestures move from the current exposure to the newly selected pose.
 
@@ -61,11 +61,11 @@ Open the local production preview using the commands above.
 
 1. Watch the dotted hero resolve into a solid hand in two sweeps. Follow Inspect the hand to open the Solid and Points comparison in the manipulation article.
 2. Hover and focus each research entry. Watch the selected illustration animate once and settle into its poster. On a phone, expand each thumbnail, select a title, and use Back. Check the restored row, focus and expanded illustration.
-3. Navigate to Approach. Watch the tab, explanatory text, upper-left pose title, and hand change together at two-second intervals. Select a tab, hold it for reading, and exercise Left, Right, Home, and End. Tab away to resume. Check that the caption clears the moving hand at phone and desktop widths.
+3. Navigate to Approach. Leave the tabs untouched for six seconds. Check that the hand and underline cycle through three phases while the selected tab and its text stay fixed. Watch the leading edge arrive before the trailing edge going both right and left. Click Reasoning, then use Left, Right, Home, and End. Check the selected explanation, overlay crossfade, and underline alignment after a resize.
 4. Enable reduced motion and reload. Check the solid hero, static research posters, and manual model tabs. Check that the films and motion atlas stay off the network path.
 5. Check mobile navigation, the founder and essay links, article refresh, and the existing contact service. Inspect the homepage at 320, 390, 700, 701, 768, 1024, and 1440 CSS pixels.
 
-The production build passed at all seven viewport widths. Browser checks covered animated research selections, restored focus and phone expansion on Back, two-second tab timing, synchronized poses, reduced motion, and the absence of transport controls. Automated axe scans at 390 and 1440 CSS pixels found zero violations under the WCAG A and AA rules tested. Phone checks used browser viewports.
+The production build passed at all seven viewport widths. Browser checks covered animated research selections, restored focus and phone expansion on Back, two-second underline timing, manual tab selection, synchronized poses, reduced motion, and the absence of transport controls. Automated axe scans at 390 and 1440 CSS pixels found zero violations under the WCAG A and AA rules tested. Phone checks used browser viewports.
 
 ## Delivery
 

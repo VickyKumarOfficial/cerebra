@@ -121,7 +121,11 @@ export default function GraspStudy({ stage, studyRef, visible, reduced }) {
       aria-labelledby="film-label"
     >
       <figcaption id="film-label">
-        <span key={pose.name}>{pose.name}</span>
+        {poses.map((label) => (
+          <span key={label.name} aria-hidden={label !== pose}>
+            {label.name}
+          </span>
+        ))}
       </figcaption>
       <div className="film-gate">
         <div className="film-negative" role="img" aria-label={pose.description}>

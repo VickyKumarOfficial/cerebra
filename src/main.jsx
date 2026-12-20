@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   ArrowRight,
@@ -186,33 +186,72 @@ const stages = [
   },
 ]
 
+function PhaseUnderline({ phase, buttons, animate }) {
+  const line = useRef(null)
+  useLayoutEffect(() => {
+    const indicator = line.current
+    const track = indicator.parentElement
+    const target = buttons.current[phase]
+
+    let lastBounds
+    function place(transition) {
+      const bounds = track.getBoundingClientRect()
+      const tab = target.getBoundingClientRect()
+      const left = tab.left - bounds.left
+      const right = bounds.right - tab.right
+      if (lastBounds?.left === left && lastBounds.right === right) return
+      lastBounds = { left, right }
+
+      let direction = 'still'
+      if (transition && indicator.style.left) {
+        // An interrupted move starts from the line's current position.
+        const current = indicator.getBoundingClientRect()
+        const forward =
+          tab.left + tab.width / 2 >= current.left + current.width / 2
+        direction = forward ? 'right' : 'left'
+      }
+      indicator.dataset.direction = direction
+      indicator.style.left = left + 'px'
+      indicator.style.right = right + 'px'
+    }
+
+    place(animate)
+    const resize = new ResizeObserver(() => place(false))
+    resize.observe(track)
+    buttons.current.forEach((button) => resize.observe(button))
+    return () => resize.disconnect()
+  }, [phase, buttons, animate])
+  return <span ref={line} className="phase-underline" aria-hidden="true" />
+}
+
 function Approach() {
-  const [index, setIndex] = useState(0)
+  const [selected, setSelected] = useState(0)
+  const [phase, setPhase] = useState(0)
   const buttons = useRef([])
   const navigation = useRef(null)
   const study = useRef(null)
-  const copy = useRef(null)
   const tabsVisible = useVisibleElement(navigation)
   const studyVisible = useVisibleElement(study)
   const inView = tabsVisible || studyVisible
   const reduced = useMediaQuery('(prefers-reduced-motion: reduce)')
-  const [reading, setReading] = useState(false)
-  const cycling = inView && !reduced && !reading
+  const illustratedPhase = reduced ? selected : phase
+
   useEffect(() => {
-    if (!inView && !copy.current.contains(document.activeElement))
-      setReading(false)
-  }, [inView])
-  useEffect(() => {
-    if (!cycling) return
-    const timer = window.setInterval(
-      () => setIndex((i) => (i + 1) % stages.length),
+    if (reduced) {
+      setPhase(selected)
+      return
+    }
+    if (!inView) return
+    const timer = window.setTimeout(
+      () => setPhase((phase + 1) % stages.length),
       2000,
     )
-    return () => window.clearInterval(timer)
-  }, [cycling])
+    return () => window.clearTimeout(timer)
+  }, [inView, reduced, phase, selected])
+
   function select(next) {
-    setReading(true)
-    setIndex(next)
+    setSelected(next)
+    setPhase(next)
   }
   function navigate(event, current) {
     const next = {
@@ -233,15 +272,7 @@ function Approach() {
       aria-labelledby="approach-title"
     >
       <div className="wrap method-spread">
-        <div
-          className="method-copy"
-          ref={copy}
-          onFocusCapture={() => setReading(true)}
-          onBlurCapture={(event) => {
-            if (!event.currentTarget.contains(event.relatedTarget))
-              setReading(false)
-          }}
-        >
+        <div className="method-copy">
           <p className="section-name">Approach</p>
           <h2 id="approach-title">
             From sensing <br />
@@ -251,11 +282,7 @@ function Approach() {
             A single grasp brings perception, reasoning, and movement into the
             same loop.
           </p>
-          <div
-            className="stage-navigation"
-            ref={navigation}
-            data-cycling={cycling}
-          >
+          <div className="stage-navigation" ref={navigation}>
             <div
               role="tablist"
               aria-label="Parts of the model"
@@ -267,9 +294,9 @@ function Approach() {
                   id={'stage-' + i}
                   role="tab"
                   type="button"
-                  aria-selected={i === index}
+                  aria-selected={i === selected}
                   aria-controls="stage-panel"
-                  tabIndex={i === index ? 0 : -1}
+                  tabIndex={i === selected ? 0 : -1}
                   ref={(el) => {
                     buttons.current[i] = el
                   }}
@@ -279,6 +306,11 @@ function Approach() {
                   {s.name}
                 </button>
               ))}
+              <PhaseUnderline
+                phase={illustratedPhase}
+                buttons={buttons}
+                animate={!reduced && tabsVisible}
+              />
             </div>
           </div>
           <div
@@ -286,13 +318,13 @@ function Approach() {
             role="tabpanel"
             tabIndex="0"
             id="stage-panel"
-            aria-labelledby={'stage-' + index}
+            aria-labelledby={'stage-' + selected}
           >
             {stages.map((stage, i) => (
               <div
                 key={stage.name}
                 className="stage-text"
-                aria-hidden={i !== index || undefined}
+                aria-hidden={i !== selected || undefined}
               >
                 <h3>{stage.title}</h3>
                 <p>{stage.copy}</p>
@@ -301,7 +333,7 @@ function Approach() {
           </div>
         </div>
         <GraspStudy
-          stage={index}
+          stage={illustratedPhase}
           studyRef={study}
           visible={studyVisible}
           reduced={reduced}
