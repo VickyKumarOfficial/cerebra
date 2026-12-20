@@ -1,9 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, Minus, Plus } from 'lucide-react'
 import { research } from './research'
+import WorldModelKey from './WorldModelKey'
 import { useMediaQuery, useVisibleElement } from './motion'
 
 function ResearchFigure({ item, request = 0 }) {
+  const isWorldModel = item.slug === 'unified-world-models'
   const plate = useRef(null)
   const player = useRef(null)
   const lastRequest = useRef(request)
@@ -34,7 +36,7 @@ function ResearchFigure({ item, request = 0 }) {
     <figure className="index-figure" id={'preview-' + item.slug}>
       <a
         ref={plate}
-        className="index-plate"
+        className={isWorldModel ? 'index-plate world-scene' : 'index-plate'}
         href={'?research=' + item.slug}
         aria-label={'Read ' + item.title}
         style={{ viewTransitionName: 'plate-' + item.slug }}
@@ -63,6 +65,9 @@ function ResearchFigure({ item, request = 0 }) {
             setFailed(true)
           }}
         />
+        {isWorldModel && (
+          <WorldModelKey player={player} showingFilm={pictured && !reduced} />
+        )}
       </a>
       <figcaption>{item.filmCaption}</figcaption>
     </figure>

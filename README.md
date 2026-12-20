@@ -43,9 +43,13 @@ The homepage, Approach tabs, and research articles are in `src/main.jsx`. The re
 
 The theme and responsive layouts live in `src/styles.css`. The dark studio cover opens onto a paper-colored research index. Instrument Serif, DM Sans, and IBM Plex Mono ship locally. Find license notices in `public/THIRD-PARTY-NOTICES.txt`.
 
-`src/Hero.jsx` opens with a point rendering of the Shadow Dexterous Hand. Two diagonal, silhouette-masked GSAP sweeps reveal the matching infill and solid images in order. Each completed sweep preserves its material. The hand settles after 4.33 seconds of visible playback. The three WebPs share a 1480 × 1000 camera crop and alpha channel. Their CAD attribution and license are in `public/art/CREDITS.txt`.
+`src/Hero.jsx` opens with a point rendering of the Shadow Dexterous Hand. Two diagonal, silhouette-masked GSAP sweeps reveal the matching infill and solid images in order. After 4.33 seconds of visible playback the hand is solid. It eases 1% closer over the next 0.9 seconds, anchored near the sphere, then holds. Reduced motion shows the solid hand at its original scale. The three WebPs share a 1480 × 1000 camera crop and alpha channel. Their CAD attribution and license are in `public/art/CREDITS.txt`.
 
-Each Research index illustration has a 3.6-second silent H.264 clip. Sensory traces meet on the copper loop, a cube moves through its previous poses, and a scan reveals an illustrative intensity field. Hover or focus a desktop entry to select its film. On a phone, the thumbnail expands its illustration below the row and the title opens the article. Only the visible selection loads its film. Reduced motion keeps the illustrated poster. Regenerate the clips with `python3 scripts/research_motion.py` using Python, NumPy, Pillow, and FFmpeg with libx264.
+The five-second Unified world models film follows the instruction “Lift the cup.” The camera sees a cup on a table. At 1.25 seconds, an outline shows the position reported by the gripper’s joint sensors. At 2.75 seconds the two views merge, then the jaws close and lift the cup. `src/WorldModelKey.jsx` highlights each stage using the clip’s playback time. The article and reduced-motion preview show the final pose with a static key.
+
+The other two films each last 3.6 seconds. A cube moves through successive poses, and a scan reveals an illustrative intensity field. Hover or focus a desktop entry to select its film. On a phone, the thumbnail expands its illustration below the row and the title opens the article. Only the visible selection loads its film.
+
+To rebuild the cup poster and film, run `uv run --script scripts/world_model_scene.py both` with FFmpeg and libx264 installed. The script pins its Blender Python dependencies. To regenerate only the other films, use `python3 scripts/research_motion.py manipulation` and `python3 scripts/research_motion.py discovery` with NumPy and Pillow installed.
 
 Approach tabs change the explanation on click or keyboard selection. Separately, the orange underline and illustrated grasp advance every two seconds while the section’s tabs or hand are visible. The underline stretches toward the next label before its trailing edge catches up. In `src/GraspStudy.jsx`, Reach, Contact, and Hold crossfade during pose changes. Choosing a tab brings the illustration to that stage and leaves the selected explanation in place. Reduced motion keeps the underline and still hand on the selected tab.
 
@@ -59,8 +63,8 @@ The lab pairs Shiva Mudide’s profile with the founder’s essay. Its illustrat
 
 Open the local production preview using the commands above.
 
-1. Watch the dotted hero resolve into a solid hand in two sweeps. Follow Inspect the hand to open the Solid and Points comparison in the manipulation article.
-2. Hover and focus each research entry. Watch the selected illustration animate once and settle into its poster. On a phone, expand each thumbnail, select a title, and use Back. Check the restored row, focus and expanded illustration.
+1. Watch the dotted hero resolve into a solid hand in two sweeps. Check that the 1% move begins after the second sweep and settles without looping. Follow Inspect the hand to open the Solid and Points comparison in the manipulation article.
+2. Hover and focus each research entry. In Unified world models, check Camera view against the cup, Gripper position against the outline, and Shared scene against the grasp and lift. Watch the selected illustration settle into its poster. On a phone, expand each thumbnail, open the article, and use Back. Check the restored row, focus and expanded illustration.
 3. Navigate to Approach. Leave the tabs untouched for six seconds. Check that the hand and underline cycle through three phases while the selected tab and its text stay fixed. Watch the leading edge arrive before the trailing edge going both right and left. Click Reasoning, then use Left, Right, Home, and End. Check the selected explanation, overlay crossfade, and underline alignment after a resize.
 4. Enable reduced motion and reload. Check the solid hero, static research posters, and manual model tabs. Check that the films and motion atlas stay off the network path.
 5. Check mobile navigation, the founder and essay links, article refresh, and the existing contact service. Inspect the homepage at 320, 390, 700, 701, 768, 1024, and 1440 CSS pixels.

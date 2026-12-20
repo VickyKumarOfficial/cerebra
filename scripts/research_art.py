@@ -1,5 +1,8 @@
 """Render the original research plates, model diagrams, and studio backplate with Pillow and NumPy."""
+from importlib.util import find_spec
 from pathlib import Path
+from subprocess import run
+import sys
 
 import numpy as np
 from PIL import Image, ImageDraw
@@ -49,15 +52,17 @@ def surface(image, points, camera, shadow, light, edge, close=False):
         draw.line([*polygon, polygon[0]], fill=edge, width=2)
 
 
+def render_world_model(mode):
+    """Use the local Blender Python, or the helper's offline uv environment."""
+    script = Path(__file__).with_name("world_model_scene.py")
+    python = [sys.executable] if find_spec("bpy") else ["uv", "run", "--offline", "--script"]
+    run([*python, str(script), mode, "--out", str(OUT)], check=True)
+
+
 def world():
-    image = paper([46, 40, 34])
-    u, v = np.meshgrid(np.linspace(0, 2*np.pi, 100, endpoint=False),
-                       np.linspace(0, 2*np.pi, 38, endpoint=False), indexing='ij')
-    rad = 1.30 + .12*np.cos(3*u) + (.41 + .13*np.cos(2*u)) * np.cos(v)
-    points = np.stack([rad*np.cos(u), rad*np.sin(u), .51*np.sin(v) + .58*np.sin(2*u+.5)], axis=-1)
-    surface(image, points, dict(scale=364, tilt=.52, spin=-.29, center=(850, 510)),
-            (89, 57, 43), (251, 224, 175), (109, 77, 60), close=True)
-    save(image, "world-models.webp")
+    render_world_model("poster")
+    # Later printed plates rely on the original seed sequence for their paper grain.
+    RNG.standard_normal((H, W))
 
 
 def manipulation():

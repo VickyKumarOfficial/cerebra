@@ -26,6 +26,7 @@ export default function Hero() {
     function settle(material = 'solid') {
       sequence?.kill()
       sequence = null
+      gsap.set(layers[2], { clearProps: 'transform' })
       plate.dataset.material = material
     }
 
@@ -37,9 +38,6 @@ export default function Hero() {
       const timeline = gsap.timeline({
         onStart: () => {
           plate.dataset.material = 'revealing'
-        },
-        onComplete: () => {
-          plate.dataset.material = 'solid'
         },
       })
       sequence = timeline
@@ -57,6 +55,9 @@ export default function Hero() {
           pass.at,
         )
       }
+      timeline
+        .set(plate, { attr: { 'data-material': 'solid' } })
+        .to(layers[2], { scale: 1.01, duration: 0.9, ease: 'sine.inOut' })
     }
 
     function preference() {

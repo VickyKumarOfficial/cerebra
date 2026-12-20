@@ -14,8 +14,8 @@ export const research = [
     image: '/art/world-models.webp',
     film: '/art/world-models.mp4',
     filmCaption:
-      'Signals from different senses meet on one surface, representing a shared model of the world.',
-    alt: 'A folded copper-colored lattice forms a continuous loop.',
+      'The camera locates the cup. Joint sensors locate the gripper. A world model combines both to guide the lift.',
+    alt: 'A robotic gripper holds a ceramic cup just above the table.',
     description:
       'Bringing language, body state, and a changing world into one model.',
     question: 'How can a robot connect what it hears to what it feels?',
@@ -26,7 +26,7 @@ export const research = [
     focus:
       'A shared representation for vision, audio, touch, language, and body sensation.',
     caption:
-      'A continuous surface illustrates a shared representation across senses.',
+      'To follow “lift the cup,” the robot needs the cup and its own gripper in the same view of the world.',
   },
   {
     slug: 'robot-manipulation',

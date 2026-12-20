@@ -1,7 +1,8 @@
 """Render the three research index clips offline.
 
 Run `python3 scripts/research_motion.py` with NumPy, Pillow, and FFmpeg
-(libx264) installed. Pass a plate name to regenerate just that clip.
+(libx264) installed. The cup scene uses the environment in world_model_scene.py.
+Pass a plate name to regenerate just that clip.
 """
 from argparse import ArgumentParser
 from pathlib import Path
@@ -17,7 +18,6 @@ import research_art as art
 SIZE = (840, 510)
 FPS = 30
 FRAMES = 108
-TAU = 2 * np.pi
 
 
 def ease(a, b, value):
@@ -81,66 +81,6 @@ def surface(image, points, camera, shadow, light, ink, *, closed=False, survey=N
                 draw.ellipse((x-6,y-6,x+6,y+6), fill=(245,248,209))
 
 
-def torus(u, v):
-    radius = 1.30 + .12 * np.cos(3*u) + (.41 + .13*np.cos(2*u)) * np.cos(v)
-    return np.stack((radius*np.cos(u), radius*np.sin(u), .51*np.sin(v) + .58*np.sin(2*u+.5)), axis=-1)
-
-
-def copper_traces(image, camera, t):
-    # The three etched tracks share their final tangent and continue as one.
-    head = 1.13 * ease(.025, .79, t)
-    tail = .98 * ease(.65, .95, t)
-    if head <= tail:
-        return
-    common = .61
-    sample = np.linspace(0, 1, 460)
-    u = 2.96 - 2.72 * sample
-    spread = 1 - ease(.09, common, sample)
-    base_v = .47 + .16*np.sin(np.pi*sample)
-    opacity = int(255 * (1 - ease(.84, .96, t)))
-    layer = Image.new('RGBA', image.size)
-    draw = ImageDraw.Draw(layer)
-
-    def path(offset, start, end, rgb, pattern):
-        chosen = (sample >= max(start, tail)) & (sample <= min(end, head))
-        indices = np.flatnonzero(chosen)
-        if len(indices) < 2:
-            return
-        v = base_v + offset*spread
-        xyz = torus(u, v)
-        xy, _ = projected(xyz, camera)
-        coords = [tuple(p) for p in xy[indices]]
-        # A slim dark rim remains readable over both the lit and shaded copper.
-        draw.line(coords, fill=(65, 41, 31, int(.88*opacity)), width=24)
-        draw.line(coords, fill=(*rgb, opacity), width=15)
-        for k in indices:
-            if pattern == 'beads' and (k - int(120*t)) % 14 == 0:
-                x, y = xy[k]
-                draw.ellipse((x-8, y-8, x+8, y+8), fill=(255, 231, 182, opacity))
-            if pattern == 'dashes' and k > indices[0] and (k - int(145*t)) % 20 < 8:
-                draw.line([tuple(xy[k-1]), tuple(xy[k])], fill=(255, 229, 194, opacity), width=7)
-        if indices[-1] < len(sample)-1 and head <= end:
-            x, y = coords[-1]
-            draw.ellipse((x-8, y-8, x+8, y+8), fill=(255, 240, 205, opacity))
-
-    path(-.88, 0, common, (234, 125, 77), 'dashes')
-    path(.00, 0, common, (233, 184, 113), 'beads')
-    path(.92, 0, common, (250, 230, 193), 'plain')
-    path(0, common - .006, 1, (253, 220, 156), 'plain')
-    image.paste(layer, mask=layer.getchannel('A'))
-
-
-def world(background, t):
-    u, v = np.meshgrid(np.linspace(0, TAU, 100, endpoint=False),
-                       np.linspace(0, TAU, 38, endpoint=False), indexing='ij')
-    arc = ease(.0, .33, t) * (1 - ease(.72, .95, t))
-    camera = dict(scale=364-46*arc, tilt=.52+.042*arc, spin=-.29-.20*arc, center=(850, 510-54*arc))
-    image = background.copy()
-    surface(image, torus(u, v), camera, (89, 57, 43), (251, 224, 175), (109, 77, 60), closed=True)
-    copper_traces(image, camera, t)
-    return image
-
-
 CUBE = np.array([[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],
                  [-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]], dtype=float)
 FACES = np.array([[0,1,2,3],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]])
@@ -200,15 +140,20 @@ def discovery(background, t):
 
 
 PLATES = {
-    'world-models': (world, [46,40,34]),
     'manipulation': (manipulation, [238,224,197]),
     'discovery': (discovery, [31,45,41]),
 }
 
 
+PLATE_NAMES = ('world-models', *PLATES)
+
+
 def encode(name):
+    if name == 'world-models':
+        art.render_world_model('clip')
+        return
     render, base = PLATES[name]
-    art.RNG = np.random.default_rng(21 + list(PLATES).index(name))
+    art.RNG = np.random.default_rng(21 + PLATE_NAMES.index(name))
     background = art.paper(base)
     poster = Image.open(art.OUT / f'{name}.webp').convert('RGB')
     with NamedTemporaryFile(dir=art.OUT, suffix='.mp4', delete=False) as tmp:
@@ -241,7 +186,7 @@ def encode(name):
 
 if __name__ == '__main__':
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument('plate', nargs='?', choices=list(PLATES))
+    parser.add_argument('plate', nargs='?', choices=PLATE_NAMES)
     args = parser.parse_args()
-    for name in [args.plate] if args.plate else PLATES:
+    for name in [args.plate] if args.plate else PLATE_NAMES:
         encode(name)

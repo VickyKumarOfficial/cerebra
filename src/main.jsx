@@ -17,6 +17,7 @@ import { labLinks, research } from './research'
 import GraspStudy from './GraspStudy'
 import Hero from './Hero'
 import Research from './ResearchIndex'
+import WorldModelKey from './WorldModelKey'
 import { useSmoothNavigation, useVisibleElement, useMediaQuery } from './motion'
 import { useResearchNavigation } from './researchNavigation'
 import '@fontsource/instrument-serif/latin-400-italic.css'
@@ -443,6 +444,7 @@ function Footer() {
 
 function Brief({ item }) {
   const next = research[(research.indexOf(item) + 1) % research.length]
+  const isWorldModel = item.slug === 'unified-world-models'
   return (
     <article className="wrap brief">
       <a className="text-link" href="./#research">
@@ -456,14 +458,14 @@ function Brief({ item }) {
         <h1>{item.title}</h1>
         <p>{item.description}</p>
       </header>
-      <figure className="brief-plate">
-        <img
+      <figure className={isWorldModel ? 'brief-plate brief-world' : 'brief-plate'}>
+        <div
+          className={isWorldModel ? 'world-scene' : undefined}
           style={{ viewTransitionName: 'plate-' + item.slug }}
-          src={item.image}
-          width="840"
-          height="510"
-          alt={item.alt}
-        />
+        >
+          <img src={item.image} width="840" height="510" alt={item.alt} />
+          {isWorldModel && <WorldModelKey />}
+        </div>
         <figcaption>{item.caption}</figcaption>
       </figure>
       <div className="brief-body">

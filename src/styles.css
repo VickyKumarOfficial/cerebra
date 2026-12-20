@@ -277,6 +277,9 @@ section[tabindex='-1']:focus {
     -25% 100%
   );
 }
+.solid-hand {
+  transform-origin: 28% 64%;
+}
 .scan-light {
   --edge: -22%;
   overflow: hidden;
@@ -458,6 +461,63 @@ h2 em {
 }
 .plate-film.is-playing {
   opacity: 1;
+}
+.world-scene {
+  position: relative;
+  container-type: inline-size;
+}
+.world-key {
+  position: absolute;
+  top: 50%;
+  left: 4.5%;
+  width: 32%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  color: #fff6e7;
+  pointer-events: none;
+}
+.world-instruction {
+  font-size: clamp(10px, 2.1cqw, 14px);
+  color: #e2d3bf;
+}
+.world-command {
+  margin-top: 0.14em;
+  font: 400 clamp(22px, 6cqw, 57px)/1.05 var(--font-display);
+  letter-spacing: -0.035em;
+}
+.world-cues {
+  display: grid;
+  gap: clamp(5px, 1.4cqw, 11px);
+  margin-top: clamp(13px, 4cqw, 35px);
+  font-size: clamp(11px, 2.5cqw, 17px);
+  line-height: 1.22;
+}
+.world-cues > span {
+  position: relative;
+  padding-left: 0.9em;
+  color: #d0c3af;
+  transition: color 0.18s ease;
+}
+.world-cues > span::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.45em;
+  width: 0.32em;
+  height: 0.32em;
+  border-radius: 50%;
+  border: 1px solid #bdab94;
+}
+.world-cues > .current-cue {
+  color: #fff8e8;
+}
+.world-cues > .current-cue::before {
+  border-color: #ffab79;
+  background: #ffab79;
+}
+.entry-thumb[src$='world-models.webp'] {
+  object-position: 73% center;
 }
 .index-figure figcaption,
 .brief figcaption {
@@ -939,6 +999,14 @@ footer {
   height: clamp(216px, 30vw, 445px);
   display: block;
   object-fit: cover;
+}
+.brief-world {
+  max-width: 900px;
+  margin-inline: auto;
+}
+.brief-world img {
+  height: auto;
+  aspect-ratio: 840 / 510;
 }
 .brief-body {
   display: grid;
