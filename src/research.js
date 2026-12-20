@@ -12,7 +12,7 @@ export const research = [
     title: 'Unified world models',
     field: 'Model architecture',
     image: '/art/world-models.webp',
-    alt: 'A folded blue lattice forms a continuous loop.',
+    alt: 'A folded copper-colored lattice forms a continuous loop.',
     description:
       'Bringing language, body state, and a changing world into one model.',
     question: 'How can a robot connect what it hears to what it feels?',

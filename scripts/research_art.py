@@ -1,4 +1,4 @@
-"""Render the three original conceptual research illustrations with Pillow and NumPy."""
+"""Render the original research plates, model diagrams, and studio backplate with Pillow and NumPy."""
 from pathlib import Path
 
 import numpy as np
@@ -50,18 +50,18 @@ def surface(image, points, camera, shadow, light, edge, close=False):
 
 
 def world():
-    image = paper([210, 220, 239])
+    image = paper([46, 40, 34])
     u, v = np.meshgrid(np.linspace(0, 2*np.pi, 100, endpoint=False),
                        np.linspace(0, 2*np.pi, 38, endpoint=False), indexing='ij')
     rad = 1.30 + .12*np.cos(3*u) + (.41 + .13*np.cos(2*u)) * np.cos(v)
     points = np.stack([rad*np.cos(u), rad*np.sin(u), .51*np.sin(v) + .58*np.sin(2*u+.5)], axis=-1)
     surface(image, points, dict(scale=364, tilt=.52, spin=-.29, center=(850, 510)),
-            (52, 73, 148), (197, 211, 247), (64, 85, 156), close=True)
+            (89, 57, 43), (251, 224, 175), (109, 77, 60), close=True)
     save(image, "world-models.webp")
 
 
 def manipulation():
-    image = paper([244, 222, 205])
+    image = paper([238, 224, 197])
     draw = ImageDraw.Draw(image)
     verts = np.array([[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],
                       [-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]], dtype=float)
@@ -85,7 +85,7 @@ def manipulation():
 
 
 def discovery():
-    image = paper([211, 229, 220])
+    image = paper([31, 45, 41])
     x, y = np.meshgrid(np.linspace(-2,2,73), np.linspace(-1.58,1.58,56), indexing='ij')
     z = np.zeros_like(x)
     for a,b,c,d in [(-.65,.44,1.42,.22),(.34,-.18,2.1,.18),(.87,.81,1.02,.13),(-1.32,-.55,.49,.16)]:
@@ -93,18 +93,18 @@ def discovery():
     z += .045*np.cos(4*x+2*y)*np.sin(3*y)
     surface(image, np.stack([x,y,z], axis=-1),
             dict(scale=281,tilt=.54,spin=-.43,center=(831,679)),
-            (44,102,90), (193,226,203), (76,132,113))
+            (42, 70, 58), (216, 229, 177), (100, 131, 96))
     save(image, "discovery.webp")
 
 
 def model_diagrams():
     """Conceptual signal paths, a shared state space, and a motor trajectory."""
     for name in ["perception", "reasoning", "action"]:
-        image = paper([30, 49, 76])
+        image = paper([32, 31, 28])
         draw = ImageDraw.Draw(image)
         for x in range(0, W, 55):
             for y in range(0, H, 55):
-                draw.ellipse((x, y, x+3, y+3), fill="#4c627a")
+                draw.ellipse((x, y, x+3, y+3), fill="#444139")
         if name == "perception":
             for channel in range(5):
                 x = np.linspace(80, 1580, 650)
@@ -113,7 +113,7 @@ def model_diagrams():
                 wave = np.sin(2*np.pi*t*(5+channel)+channel)*np.cos(16*t)
                 center = 490+(channel-2)*125*gain
                 y = center+wave*(37+channel*5)*gain
-                draw.line(list(zip(x,y)), fill=["#ff9a75","#b0c6ed","#8fa9df","#91c9c0","#ecceab"][channel], width=5)
+                draw.line(list(zip(x,y)), fill=["#ff9a75","#d7b27f","#f1dbb7","#acb6a6","#ecceab"][channel], width=5)
                 draw.ellipse((x[0]-7,y[0]-7,x[0]+7,y[0]+7), fill="#eff6ff")
             draw.ellipse((1559,469,1601,511), outline="#f4c5af", width=5)
         elif name == "reasoning":
@@ -123,16 +123,16 @@ def model_diagrams():
             path = [(0,2),(2,4),(4,6),(6,8),(8,10)]
             for edge in edges:
                 a,b = centers[list(edge)]
-                draw.line([tuple(a),tuple(b)], fill="#ff9870" if edge in path else "#687e98", width=5 if edge in path else 3)
+                draw.line([tuple(a),tuple(b)], fill="#ff9870" if edge in path else "#736c5c", width=5 if edge in path else 3)
             for idx,(x,y) in enumerate(centers):
-                draw.ellipse((x-19,y-19,x+19,y+19), fill="#243d5e", outline="#d9e4f5",width=4)
+                draw.ellipse((x-19,y-19,x+19,y+19), fill="#292823", outline="#d9e4f5",width=4)
                 if idx in (0,2,4,6,8,10): draw.ellipse((x-7,y-7,x+7,y+7),fill="#ffac88")
         else:
             for i in range(11):
                 t = np.linspace(0, 1, 300)
                 x = 120 + 1420*t
                 y = 690 - 390*t + np.sin(t*np.pi*2.4)*100 + (i-5)*(15+np.sin(t*np.pi)*9)
-                draw.line(list(zip(x,y)), fill="#ffa580" if i == 5 else "#8ba8c9", width=6 if i == 5 else 2)
+                draw.line(list(zip(x,y)), fill="#ffa580" if i == 5 else "#a39e8a", width=6 if i == 5 else 2)
                 if i == 5:
                     for idx in [0,60,125,205,299]:
                         px,py=x[idx],y[idx]
@@ -140,8 +140,41 @@ def model_diagrams():
         save(image, name+".webp")
 
 
+def darkroom():
+    """A grainy studio sweep. The directional light stays behind the hand."""
+    w, h = 1760, 960
+    y, x = np.mgrid[0:h, 0:w]
+    x, y = x / w, y / h
+    # Light reflected from a narrow softbox behind the subject.
+    diagonal = y - (1.20 - 1.04*x)
+    softbox = np.exp(-((x-.76)/.32)**2 - (diagonal/.32)**2)
+    floor = np.exp(-((x-.81)/.35)**2 - ((y-.65)/.34)**2)
+    edge = np.exp(-((x-.85)/.47)**2 - ((diagonal+.16)/.10)**2)
+    values = np.array([17,17,16]) + softbox[:,:,None]*[26,24,20]
+    values += floor[:,:,None]*[39,19,8] + edge[:,:,None]*[6,5,4]
+    values += RNG.normal(0,2.3,(h,w,1))
+    frame = Image.fromarray(np.uint8(np.clip(values,0,255)))
+    frame.save(OUT / "darkroom.webp", quality=84, method=6)
+
+
+def essay_print():
+    """Ink arcs and ripples for the founder's essay on scientific leaps."""
+    image = paper([217, 102, 64])
+    draw = ImageDraw.Draw(image)
+    for i in range(57):
+        t = np.linspace(-.09, 1.11, 400)
+        x = W*(t+.065*np.sin(6*t+i*.008)) + i*1.2
+        y = H*(.88-2.23*(t-.09)*(1.02-t)) + i*2.1*np.sin(5*t+.31)
+        draw.line(list(zip(x,y)),fill=(77+i//3, 44+i//4, 30+i//5),width=2)
+    for i in range(11):
+        draw.ellipse((365-24*i,817-5*i,365+24*i,817+5*i),outline="#854f37",width=2)
+    save(image, "essay-print.webp")
+
+
 if __name__ == "__main__":
     world()
     manipulation()
     discovery()
     model_diagrams()
+    darkroom()
+    essay_print()
