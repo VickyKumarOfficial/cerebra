@@ -2,7 +2,6 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   ArrowRight,
-  ArrowUpRight,
   ArrowLeft,
   ArrowUp,
   Box,
@@ -13,7 +12,7 @@ import {
 import '@fontsource-variable/dm-sans/wght.css'
 import '@fontsource/instrument-serif/latin-400.css'
 import '@fontsource/ibm-plex-mono/latin-400.css'
-import { labLinks, research } from './research'
+import { research } from './research'
 import GraspStudy from './GraspStudy'
 import Hero from './Hero'
 import Research from './ResearchIndex'
@@ -31,18 +30,6 @@ function Brand() {
     >
       <span className="brand-mark" aria-hidden="true" />
       <span>Cerebra Labs</span>
-    </a>
-  )
-}
-
-function ContactLink({
-  children = 'Get in touch',
-  className = 'button button-dark',
-}) {
-  return (
-    <a className={className} href={labLinks.contact}>
-      {children}
-      <ArrowUpRight aria-hidden="true" size={17} />
     </a>
   )
 }
@@ -84,20 +71,17 @@ function Header() {
             </a>
           ))}
         </nav>
-        <div className="flex items-center gap-3">
-          <ContactLink className="button button-dark header-contact" />
-          <button
-            className="menu-button"
-            ref={trigger}
-            type="button"
-            aria-label={open ? 'Close menu' : 'Open menu'}
-            aria-expanded={open}
-            aria-controls="mobile-nav"
-            onClick={() => setOpen(!open)}
-          >
-            {open ? <X size={21} /> : <Menu size={21} />}
-          </button>
-        </div>
+        <button
+          className="menu-button"
+          ref={trigger}
+          type="button"
+          aria-label={open ? 'Close menu' : 'Open menu'}
+          aria-expanded={open}
+          aria-controls="mobile-nav"
+          onClick={() => setOpen(!open)}
+        >
+          {open ? <X size={21} /> : <Menu size={21} />}
+        </button>
       </div>
       <nav
         id="mobile-nav"
@@ -355,26 +339,15 @@ function Lab() {
           <dl className="lab-directory">
             <div>
               <dt>Founder</dt>
-              <dd>
-                <a className="text-link" href={labLinks.founder}>
-                  Shiva Mudide <ArrowUpRight size={15} />
-                </a>
-              </dd>
+              <dd>Shiva Mudide</dd>
             </div>
             <div>
               <dt>Team backgrounds</dt>
               <dd>Google, Caltech, Anthropic, MIT, and Broadcom</dd>
             </div>
           </dl>
-          <a className="lab-profile text-link" href={labLinks.profile}>
-            Company profile <ArrowUpRight size={15} />
-          </a>
         </div>
-        <a
-          className="essay-plate"
-          href={labLinks.essay}
-          aria-label="Read Can Flailing Fish Learn to Leap? by Shiva Mudide"
-        >
+        <figure className="essay-plate">
           <div className="publication-scene">
             <div className="essay-volume">
               <div className="volume-face">
@@ -395,15 +368,12 @@ function Lab() {
               </div>
             </div>
           </div>
-          <div className="essay-caption">
+          <figcaption className="essay-caption">
             <span>
               Founder’s essay <time dateTime="2026-12-01">December 2026</time>
             </span>
-            <span className="essay-action">
-              Read the essay <ArrowUpRight size={16} />
-            </span>
-          </div>
-        </a>
+          </figcaption>
+        </figure>
       </div>
     </section>
   )
@@ -413,17 +383,11 @@ function Footer() {
   return (
     <footer>
       <div className="wrap">
-        <div className="footer-nav">
-          <ContactLink className="contact-line">Contact the lab</ContactLink>
-          <nav aria-label="External profiles">
-            <a href={labLinks.linkedIn}>
-              LinkedIn <ArrowUpRight size={13} />
-            </a>
-            <a href={labLinks.profile}>
-              Y Combinator <ArrowUpRight size={13} />
-            </a>
-          </nav>
-        </div>
+        <nav className="footer-nav" aria-label="Footer">
+          {sections.map(([name, id]) => (
+            <a key={id} href={'./#' + id}>{name}</a>
+          ))}
+        </nav>
         <div className="footer-signature">
           <Brand />
         </div>
@@ -473,9 +437,6 @@ function Brief({ item }) {
           {item.paragraphs.map((p) => (
             <p key={p}>{p}</p>
           ))}
-          <a className="text-link" href={labLinks.profile}>
-            Read the lab’s research statement <ArrowUpRight size={15} />
-          </a>
         </div>
       </div>
       {item.slug === 'robot-manipulation' && <GraspViewer />}

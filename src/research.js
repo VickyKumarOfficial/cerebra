@@ -1,11 +1,3 @@
-export const labLinks = {
-  contact: 'https://www.nutationresearch.com/contact.html',
-  profile: 'https://www.ycombinator.com/companies/nutation-research',
-  founder: 'https://www.ycombinator.com/founders/3982901-shiva-mudide',
-  linkedIn: 'https://www.linkedin.com/company/nutation-research/',
-  essay: 'https://www.nutationresearch.com/blog-flailing-fish.html',
-}
-
 export const research = [
   {
     slug: 'unified-world-models',
