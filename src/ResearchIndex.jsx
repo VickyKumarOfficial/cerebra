@@ -80,6 +80,7 @@ export default function Research() {
     () => history.state?.researchPreview || null,
   )
   const [request, setRequest] = useState(0)
+  const [description, setDescription] = useState(null)
   const pointed = useRef(null)
   const reveal = useRef(null)
   useEffect(() => {
@@ -100,6 +101,7 @@ export default function Research() {
     setRequest((value) => value + 1)
   }
   function toggle(item) {
+    setDescription(compact ? null : item.slug)
     if (compact) {
       const next = expanded === item.slug ? null : item.slug
       reveal.current = next
@@ -107,6 +109,9 @@ export default function Research() {
       history.replaceState({ ...history.state, researchPreview: next }, '')
     }
     preview(item)
+  }
+  function closeDescription(slug) {
+    setDescription((current) => (current === slug ? null : current))
   }
   return (
     <section
@@ -126,9 +131,13 @@ export default function Research() {
           <div className="index-entries">
             {research.map((item) => {
               const open = compact && expanded === item.slug
+              const showDescription = description ? description === item.slug : open
               return (
                 <div className="index-entry-group" key={item.slug}>
-                  <div className="index-row">
+                  <div
+                    className="index-row"
+                    data-description-open={showDescription || undefined}
+                  >
                     <button
                       type="button"
                       className="preview-toggle"
@@ -162,18 +171,25 @@ export default function Research() {
                     <a
                       id={'entry-' + item.slug}
                       href={'?research=' + item.slug}
+                      aria-labelledby={'title-' + item.slug}
+                      aria-describedby={'description-' + item.slug}
                       className={
                         'index-entry' + (selected === item ? ' is-current' : '')
                       }
                       onFocus={() => {
+                        setDescription(item.slug)
                         if (!compact) preview(item)
                       }}
+                      onBlur={() => closeDescription(item.slug)}
                       onPointerMove={(event) => {
                         // A stationary pointer after Back must preserve the restored keyboard choice.
                         if (
+                          event.pointerType === 'touch' ||
+                          !(event.movementX || event.movementY)
+                        ) return
+                        if (description !== item.slug) setDescription(item.slug)
+                        if (
                           !compact &&
-                          event.pointerType !== 'touch' &&
-                          (event.movementX || event.movementY) &&
                           (pointed.current !== item.slug || selected !== item)
                         ) {
                           pointed.current = item.slug
@@ -182,13 +198,18 @@ export default function Research() {
                       }}
                       onPointerLeave={() => {
                         pointed.current = null
+                        closeDescription(item.slug)
                       }}
                       onPointerDown={() => setSelected(item)}
                     >
                       <div>
                         <span className="field">{item.field}</span>
-                        <h3>{item.title}</h3>
-                        <p>{item.description}</p>
+                        <h3 id={'title-' + item.slug}>{item.title}</h3>
+                        <div className="entry-description">
+                          <p id={'description-' + item.slug}>
+                            {item.description}
+                          </p>
+                        </div>
                       </div>
                       <ArrowUpRight size={24} strokeWidth={1.4} />
                     </a>

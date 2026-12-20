@@ -411,8 +411,7 @@ h2 em {
   align-items: center;
   gap: 15px;
   justify-content: space-between;
-  min-height: 112px;
-  padding: 17px 2px 19px;
+  padding: 19px 2px;
 }
 .index-entry h3 {
   font-size: clamp(24px, 2.35vw, 40px);
@@ -421,12 +420,26 @@ h2 em {
   letter-spacing: -0.048em;
   margin: 4px 0 6px;
 }
-.index-entry p {
+.entry-description {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows 0.32s cubic-bezier(0.22, 0.68, 0.25, 1),
+    visibility 0s linear 0.32s;
+}
+.entry-description p {
+  min-height: 0;
+  overflow: hidden;
   font-size: 14px;
   color: var(--color-muted);
   letter-spacing: -0.012em;
   max-width: 41ch;
   line-height: 1.45;
+}
+.index-row[data-description-open] .entry-description {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition-delay: 0s;
 }
 .index-entry > svg {
   flex-shrink: 0;

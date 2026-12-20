@@ -240,7 +240,7 @@ function Approach() {
     if (reduced || !inView) return
     const timer = window.setTimeout(() => {
       setSelection({ ...selection, index: (selection.index + 1) % stages.length })
-    }, 2000)
+    }, 3500)
     return () => window.clearTimeout(timer)
   }, [inView, reduced, selection])
 
