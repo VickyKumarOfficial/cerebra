@@ -45,7 +45,7 @@ The theme and responsive layouts live in `src/styles.css`. The dark studio cover
 
 `src/Hero.jsx` opens with a point rendering of the Shadow Dexterous Hand. Two diagonal, silhouette-masked GSAP sweeps reveal the matching infill and solid images in order. Each completed sweep preserves its material. The hand settles after 4.33 seconds of visible playback. Replay runs the sequence again. The three WebPs share a 1480 × 1000 camera crop and alpha channel. Their CAD attribution and license are in `public/art/CREDITS.txt`.
 
-Approach pairs the Perception, Reasoning, and Action tabs with `src/GraspStudy.jsx`. The hand plays once when the player comes into view. Its atlas loads near the section. The native range, pose buttons, and play/pause work independently of scrolling. Full-size stills supply the key poses. A reduced-motion preference shows the solid hero immediately and disables automatic gestures. Explicit playback under reduced motion steps through the three key poses.
+Approach pairs the Perception, Reasoning, and Action tabs with `src/GraspStudy.jsx`. The hand plays once when the player comes into view. Its 1.51 MiB WebP atlas loads near the section. The 6000 × 2430 atlas holds 58 rendered exposures in rows of ten. Each tile is 600 × 405 pixels. Reach, Contact, and Hold are exposures 1, 28, and 58 in the player. The native range, pose buttons, and play/pause work independently of scrolling. Full-size stills supply the key poses. A reduced-motion preference shows the solid hero immediately and disables automatic gestures. Explicit playback under reduced motion steps through the three key poses.
 
 `src/motion.js` connects Lenis wheel scrolling to the GSAP ticker. Touch scrolling stays native. Research entries retain shared-image navigation, focus restoration, and the manipulation article’s Solid and Points inspection.
 
@@ -55,12 +55,14 @@ The lab pairs Shiva Mudide’s profile with the founder’s essay. Its illustrat
 
 Open the local production preview using the commands above.
 
-1. Watch the hero from a fresh load. Check dots, the first sweep’s persistent fill, then solid metal. Wait for the hand to rest. Use Replay reveal to run both passes again.
+1. Watch the hero from a fresh load. Check dots, the first sweep’s persistent fill, then solid metal. Wait for the hand to rest. Use Replay reveal to run both passes again. On a phone, scroll until only the replay control remains visible, then tap it. The hand should come back into view before the sweep.
 2. Use Explore research, open an article, and use Back. Check that keyboard focus and the selected illustration return to the same entry. Refresh each article to verify its direct URL. Open the manipulation article and switch between Solid and Points.
 3. Navigate to Approach. Check that the grasp plays on entry. Pause mid-grasp, resume, and select Reach, Contact, and Hold. Scrub with a pointer and the arrow keys. Switch the model tabs with Left, Right, Home, and End and read the corresponding explanation.
 4. Open the mobile menu with Enter, close it with Escape, then follow each section link. Inspect the hero, film controls, and essay cover at 320, 390, 700, 701, 768, 1024, and 1440 CSS pixels.
 5. Enable reduced motion, reload, then check for a static hero and a resting grasp. Exercise the manual film controls. Disable the preference and replay the hero.
 6. Follow the founder, essay, and contact links. The existing Nutation Research service handles contact submissions.
+
+The production build passed at all seven viewport widths. Browser checks covered both material sweeps, replay, reduced motion, deferred atlas loading, model tabs, all 58 exposures, touch controls, article refresh, and keyboard focus on Back. Direct requests to the founder profile, essay, and contact page returned HTTP 200. Automated axe scans at 390 and 1440 CSS pixels found zero violations under the WCAG A and AA rules tested. Phone testing used browser viewports.
 
 ## Delivery
 

@@ -22,6 +22,7 @@ export default function Hero() {
     let visible = false
     let loaded = false
     let started = false
+    let fallback
 
     function settle(material = 'solid') {
       sequence.current?.kill()
@@ -62,6 +63,7 @@ export default function Hero() {
     }
 
     function preference() {
+      if (fallback) return
       if (media.matches) {
         settle()
       } else {
@@ -88,19 +90,21 @@ export default function Hero() {
     observer.observe(plate)
     media.addEventListener('change', preference)
     document.addEventListener('visibilitychange', visibility)
-    Promise.all(layers.map((image) => image.decode()))
-      .then(() => {
+    Promise.allSettled(layers.map((image) => image.decode())).then(
+      (results) => {
         if (disposed) return
+        if (results.some((result) => result.status === 'rejected')) {
+          if (layers[2].naturalWidth) fallback = 'solid'
+          else if (layers[1].naturalWidth) fallback = 'infill'
+          else fallback = 'points-only'
+          settle(fallback)
+          return
+        }
         loaded = true
         if (media.matches) settle()
         else begin()
-      })
-      .catch(() => {
-        if (disposed) return
-        if (layers[2].naturalWidth) settle()
-        else if (layers[1].naturalWidth) settle('infill')
-        else settle('points')
-      })
+      },
+    )
     return () => {
       disposed = true
       observer.disconnect()
@@ -113,6 +117,13 @@ export default function Hero() {
 
   function replay() {
     if (!sequence.current) return
+    const { top, bottom, height } = art.current.getBoundingClientRect()
+    const visibleHeight = Math.min(innerHeight, bottom) - Math.max(0, top)
+    if (visibleHeight < Math.min(innerHeight, height) * 0.75) {
+      art.current
+        .closest('.study')
+        .scrollIntoView({ behavior: 'instant', block: 'start' })
+    }
     art.current.dataset.material = 'points'
     sequence.current.restart()
     gsap.set(

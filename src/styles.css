@@ -306,6 +306,10 @@ section[tabindex='-1']:focus {
 [data-material='solid'] :is(.point-hand, .infill-hand, .scan-light) {
   visibility: hidden;
 }
+[data-material='infill'] .solid-hand,
+[data-material='points-only'] :is(.solid-hand, .infill-hand) {
+  display: none;
+}
 .cover-foot {
   background: #181715;
   border-block: 1px solid #ffffff1d;
@@ -545,12 +549,15 @@ h2 em {
   max-width: 43ch;
 }
 .grasp-player {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   position: relative;
   min-width: 0;
   background: #dce0d3;
   color: #25302a;
 }
 .film-gate {
+  grid-area: 1 / 1;
   position: relative;
   aspect-ratio: 1.85;
   overflow: hidden;
@@ -572,10 +579,11 @@ h2 em {
   aspect-ratio: 1.48;
 }
 .grasp-player figcaption {
-  position: absolute;
+  grid-area: 1 / 1;
+  align-self: end;
+  justify-self: start;
+  margin: 0 0 15px 18px;
   z-index: 1;
-  top: 19px;
-  left: 20px;
   display: flex;
   gap: 7px;
   align-items: center;
@@ -1383,9 +1391,7 @@ footer {
     top: 0;
   }
   .grasp-player figcaption {
-    top: auto;
-    bottom: 116px;
-    left: 12px;
+    margin: 0 0 12px 12px;
     font-size: 11px;
   }
   .grasp-player figcaption::before {
@@ -1425,8 +1431,8 @@ footer {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .infill-hand,
-  .point-hand,
+  .hand-negative:not([data-material='infill']) .infill-hand,
+  .hand-negative:not([data-material='points-only']) .point-hand,
   .scan-light,
   .cover-foot button {
     display: none;

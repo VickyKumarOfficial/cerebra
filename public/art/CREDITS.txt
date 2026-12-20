@@ -23,10 +23,11 @@ study-contact-points.webp samples the Contact pose from the same camera.
 study-contact-infill.webp widens those samples and reveals the original metal
 and sphere finishes between them. Both retain the Contact still's alpha mask.
 
-study-motion.webp contains 20 poses from the same fixed camera. Each tile
-is 600 by 405 pixels. Read the 10-column, 2-row atlas from left to right,
-starting with the top row. Reach is frame 0, Contact is frame 9, and Hold
-is frame 19. The sphere lifts with the hand after the thumb closes.
+study-motion.webp contains 58 rendered poses from the same fixed camera.
+Each tile is 600 by 405 pixels. Read the 10-column, 6-row atlas from left
+to right, starting with the top row. The last two tiles are empty. Reach
+is frame 0, Contact is frame 27, and Hold is frame 57. The sphere lifts
+with the hand after the thumb closes.
 
 Upstream license
 

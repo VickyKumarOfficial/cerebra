@@ -11,18 +11,18 @@ const poses = [
   },
   {
     name: 'Contact',
-    frame: 9,
+    frame: 27,
     image: '/art/study-contact.webp',
     description: 'The fingertips of a titanium robotic hand meet the sphere.',
   },
   {
     name: 'Hold',
-    frame: 19,
+    frame: 57,
     image: '/art/study-hold.webp',
     description: 'The robotic hand holds the sphere between its fingers.',
   },
 ]
-const atlas = { src: '/art/study-motion.webp', columns: 10, rows: 2, last: 19 }
+const atlas = { src: '/art/study-motion.webp', columns: 10, rows: 6, last: 57 }
 
 function nearestPose(frame) {
   return poses.reduce((nearest, pose) =>
@@ -40,29 +40,18 @@ function MotionFrame({ sheet, frame }) {
     const context = surface.current.getContext('2d')
     if (!context) return
     context.clearRect(0, 0, width, height)
-    const first = Math.floor(frame)
-    const fraction = frame - first
-    // Blend adjacent registered exposures in premultiplied alpha.
-    context.globalCompositeOperation = 'lighter'
-    for (const [index, weight] of [
-      [first, 1 - fraction],
-      [first + 1, fraction],
-    ]) {
-      if (weight === 0 || index > atlas.last) continue
-      context.globalAlpha = weight
-      context.drawImage(
-        sheet,
-        (index % atlas.columns) * width,
-        Math.floor(index / atlas.columns) * height,
-        width,
-        height,
-        0,
-        0,
-        width,
-        height,
-      )
-    }
-    context.globalAlpha = 1
+    // Every exposure is an actual pose. Use one tile to keep fingertip edges sharp.
+    context.drawImage(
+      sheet,
+      (frame % atlas.columns) * width,
+      Math.floor(frame / atlas.columns) * height,
+      width,
+      height,
+      0,
+      0,
+      width,
+      height,
+    )
   }, [sheet, frame, width, height])
   return (
     <canvas
@@ -142,8 +131,8 @@ export default function GraspStudy() {
   }, [])
 
   function show(value) {
-    current.current = value
-    setFrame(value)
+    current.current = Math.round(value)
+    setFrame(current.current)
   }
 
   useEffect(() => {
@@ -170,7 +159,7 @@ export default function GraspStudy() {
       setPlaying(true)
       gesture = gsap.to(dial, {
         frame: atlas.last,
-        duration: 2.6,
+        duration: 2.35,
         ease: 'sine.inOut',
         onUpdate: () => show(dial.frame),
         onComplete: () => setPlaying(false),
@@ -235,7 +224,12 @@ export default function GraspStudy() {
         : resume.current
     resume.current = null
     show(start)
-    move(start, atlas.last, Math.max(220, (atlas.last - start) * 109), true)
+    move(
+      start,
+      atlas.last,
+      Math.max(220, (1 - start / atlas.last) * 2150),
+      true,
+    )
   }
 
   const intermediate = sheetImage && frame !== pose.frame
@@ -280,10 +274,10 @@ export default function GraspStudy() {
               min="0"
               max={atlas.last}
               step="1"
-              value={Math.round(frame)}
+              value={frame}
               style={{ '--played': (frame / atlas.last) * 100 + '%' }}
               aria-valuetext={
-                pose.name + ', frame ' + (Math.round(frame) + 1) + ' of 20'
+                pose.name + ', frame ' + (frame + 1) + ' of ' + (atlas.last + 1)
               }
               onChange={(e) => {
                 manual.current = true
@@ -294,7 +288,7 @@ export default function GraspStudy() {
             />
           </div>
           <span className="frame-counter" aria-hidden="true">
-            {String(Math.round(frame) + 1).padStart(2, '0')} <span>/ 20</span>
+            {String(frame + 1).padStart(2, '0')} <span>/ {atlas.last + 1}</span>
           </span>
         </div>
         <div className="pose-choices" role="group" aria-label="Grasp poses">
