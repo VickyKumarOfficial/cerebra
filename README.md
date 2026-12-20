@@ -36,17 +36,15 @@ Vite prints the local URL. The build writes the home page and real directory ind
 
 The homepage, Approach tabs, and research articles are in `src/main.jsx`. The research gallery is in `src/ResearchIndex.jsx`. The shareable `?research=` URLs work directly on a static host. `src/researchNavigation.js` carries the selected plate between views and restores the selected entry on Back. Research copy lives in `src/research.js`.
 
-The theme and responsive layouts live in `src/styles.css`. The dark studio cover opens onto a paper-colored research index. Instrument Serif, DM Sans, and IBM Plex Mono ship locally. Find license notices in `public/THIRD-PARTY-NOTICES.txt`.
-
-`src/Hero.jsx` opens with a point rendering of the Shadow Dexterous Hand. Two diagonal, silhouette-masked GSAP sweeps reveal the matching infill and solid images in order. After 4.33 seconds of visible playback the hand is solid. It eases 1% closer over the next 0.9 seconds, anchored near the sphere, then holds. Reduced motion shows the solid hand at its original scale. The three WebPs share a 1480 × 1000 camera crop and alpha channel. Their CAD attribution and license are in `public/art/CREDITS.txt`.
+The illustrated edition uses black ink, warm paper, vermilion details, DM Sans and Instrument Serif throughout the site. Shared styles live in `src/styles.css`. The hero in `src/Hero.jsx` fades from monochrome into color, with a subtle cursor light. Reduced motion uses the finished plate immediately. The new cover and social preview, illustrations for all three topics, plan artwork, About and brief form are in `public/art/ink/`. The artwork sources and CAD attribution are documented in `public/art/CREDITS.txt`. Font licenses are in `public/THIRD-PARTY-NOTICES.txt`.
 
 The research index links to the illustrated marble experiment at `/#touch`. The two Hostinger AI illustrations in `public/art/` are conceptual. See `public/art/CREDITS.txt` for the DIGIT and GelSight papers. `src/TouchStudy.jsx` draws the approximate contact arc from circular geometry. The range changes the depth of the illustration, without predicting force or reporting lab measurements. Its responsive layout lives in `src/touch.css`.
 
 Each Research Index film tells its story visually. Unified world models brings a camera view of a cup and a sensed gripper position into one scene for a grasp. Robot manipulation follows a displaced cube through pickup and placement. Scientific discovery shows a beam striking a crystal, a diffraction pattern forming on a detector, and the arrangement of atoms inferred from that pattern. The diffraction study is an illustration. Each film has a description in its poster’s alternative text and a still for reduced motion.
 
-Hover or focus a desktop entry to expand its description and select its film. Moving the pointer away closes the description. Keyboard focus takes precedence over a stationary pointer. On a phone, the thumbnail expands its description and illustration, and the title opens the article. Only the visible selection loads its film.
+Hover or focus a desktop entry to expand its description and select its film. Moving the pointer away closes the description. Keyboard focus takes precedence over a stationary pointer. On a phone, the thumbnail expands its description and illustration, and the title opens the article. The initial illustration stays still. Previewing an entry loads its film when visible. The drawing returns after the film ends.
 
-Rebuild a poster and its silent H.264 clip with the corresponding command. Each script pins its Blender Python dependencies. FFmpeg with libx264 is required for encoding.
+Rebuild an original studio poster and its silent H.264 clip with the corresponding command. Each script pins its Blender Python dependencies. FFmpeg with libx264 is required for encoding.
 
 ```sh
 uv run --script scripts/world_model_scene.py both
@@ -58,9 +56,17 @@ The study images use responsive sources. After changing the original WebPs, refr
 
 ```sh
 convert public/art/marble-grip.webp -resize 108x -quality 85 public/art/small/marble-grip.webp
-for file in marble-grip optical-tip grasp-reach grasp-action grasp-contact world-models manipulation discovery; do
+for file in marble-grip optical-tip; do
   convert "public/art/$file.webp" -resize 540x -quality 86 "public/art/small/$file-540.webp"
 done
+for file in world-models manipulation discovery; do
+  convert "public/art/ink/$file.webp" -resize 540x -quality 86 "public/art/ink/$file-540.webp"
+  convert "public/art/ink/$file.webp" -resize 160x -quality 84 "public/art/ink/$file-thumb.webp"
+done
+for file in watch gears scope; do
+  convert "public/art/ink/$file.webp" -resize 200x200 -quality 84 "public/art/ink/$file-thumb.webp"
+done
+convert public/art/ink/reach.webp -resize 828x -quality 90 public/art/ink/reach-small.webp
 ```
 
 The Approach tabs rotate every 3.5 seconds while visible. The selected label becomes bold and its explanation opens. The orange underline starts moving its trailing edge 40 ms after its leading edge.
@@ -77,17 +83,22 @@ uv run --script scripts/grasp_cycle.py --cad /path/to/mujoco_menagerie/shadow_ha
 
 `src/motion.js` connects Lenis wheel scrolling to the GSAP ticker. Touch scrolling stays native. Research entries retain shared-image navigation, focus restoration, and the manipulation article’s static Shadow Hand illustration. Before a jump to a section, the scroller refreshes its position so a just-completed native scroll cannot change the destination.
 
-For the research diagrams and studio backdrop, run `python3 scripts/research_art.py`. The hero uses smaller variants in `public/art/small/` and a pointer spotlight from Taste Skill. The original full-resolution art and sources remain available.
+After rebuilding any original film, run the following conversion from the project root. It reads the four existing MP4s under `public/art/`, preserves frame timing and writes the ink versions and grasp stills to `public/art/ink/`. The optional `--preview` flag writes sample frames to `.qa/` instead.
+
+```sh
+uv run --script scripts/ink_films.py
+```
+
 
 ### Browser checks
 
 Open the local production preview using the commands above.
 
-1. Watch the dotted hero resolve into a solid hand in two sweeps. Verify that neither manual rendering controls nor a replay button appear. Follow Inspect the hand from About and use Explore touch sensing to reach the new study.
+1. Watch the fingertip drawing resolve into color. Verify that neither manual rendering controls nor a replay button appear. Follow Inspect the hand from About and use Explore touch sensing to reach the new study.
 2. Hover and focus each research entry. Watch the two views merge and the cup lift, the gripper move the displaced cube, and the detector pattern appear before the crystal’s internal structure. Check that each picture is free of text and playback controls. On a phone, expand each thumbnail, open the article, and use Back. Check the restored row, focus and expanded illustration.
 3. Navigate to Approach and watch a full loop without touching the tabs. Check the grounded sphere, slower reach, closer view at contact, full-hand grip, palm-up turn, set-down, and release. Check that tab changes every 3.5 seconds leave the film running. During Reach, click Action. Wait for the palm-up pose. Click Reasoning and check that the hand sets the sphere down before reaching Contact on the next grasp. Reselect Reasoning and check that Contact holds. Exercise Left, Right, Home, and End and check focus, underline alignment and the change in pose. Check that the film has no text overlays.
-4. Enable reduced motion and reload. Check the solid hero, research posters, and manually selected grasp stills. The film files should stay off the network path.
-5. Check mobile navigation, footer section links and article refresh. On the homepage and each article, verify that navigation stays on the current origin except for the two cited papers. Inspect the homepage at 320, 390, 700, 701, 768, 1024, and 1440 CSS pixels.
+4. Enable reduced motion and reload. Check the illustrated hero, research posters, and manually selected grasp stills. The film files should stay off the network path.
+5. Check mobile navigation, footer section links and article refresh. On the homepage and each article, verify that navigation stays on the current origin except for the two cited papers. Inspect the homepage at 320, 390, 700, 768, 901, 1024, and 1440 CSS pixels.
 6. Click the illustrated marble link immediately after scrolling the research index into view. Check the destination and both images. Drag the slider, then use Home, End and the arrow keys. Confirm that a deeper indentation widens the highlighted arc.
 
 Browser checks cover the production build at seven viewport widths, animated research selections, restored focus and phone expansion on Back, independent hand playback, 3.5-second tab rotation, manual pose selection, reduced motion, and the absence of transport controls. Phone checks use browser viewports.

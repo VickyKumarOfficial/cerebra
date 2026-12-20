@@ -15,7 +15,7 @@ function ResearchFigure({ item, request = 0 }) {
 
   useEffect(() => {
     const video = player.current
-    if (!visible || reduced || failed) {
+    if (!visible || reduced || failed || !request) {
       video.pause()
       return
     }
@@ -43,12 +43,12 @@ function ResearchFigure({ item, request = 0 }) {
         <img
           className="visible-plate"
           src={item.image}
-          srcSet={studySources(item.image, 840)}
+          srcSet={studySources(item.image, 1200)}
           sizes="(max-width: 700px) 90vw, min(740px, 44vw)"
-          alt={item.filmCaption}
+          alt={pictured ? item.filmCaption : item.alt}
           loading="lazy"
-          width="840"
-          height="510"
+          width="1200"
+          height="729"
         />
         <video
           ref={player}
@@ -123,7 +123,7 @@ export default function Research() {
     >
       <div className="wrap">
         <div className="index-heading">
-          <h2 id="research-title">Research index.</h2>
+          <h2 id="research-title">Research <em>index.</em></h2>
           <p>
             We study how robots combine what they see with what they feel,
             and how they use that knowledge to act.
@@ -158,7 +158,7 @@ export default function Research() {
                     >
                       <img
                         className="entry-thumb"
-                        src={item.image.replace('/art/', '/art/small/')}
+                        src={item.image.replace('.webp', '-thumb.webp')}
                         alt=""
                         loading="lazy"
                         style={{
@@ -216,7 +216,7 @@ export default function Research() {
                       <ArrowUpRight size={24} strokeWidth={1.4} />
                     </a>
                   </div>
-                  {open && <ResearchFigure item={item} />}
+                  {open && <ResearchFigure item={item} request={request} />}
                 </div>
               )
             })}

@@ -1,3 +1,17 @@
+Cerebra Labs illustrated edition
+
+The cover, apple, camera and cup, pick-and-place arm, diffraction
+apparatus, writing hand, stopwatch, gears and microscope in ink/ were
+generated with Hostinger AI and edited for this site. These editorial
+illustrations depict concepts. They are not photographs or engineering
+specifications. The social preview uses the cover and site typography.
+
+The four films in ink/ and the grasp stills adapt the original Cerebra Labs
+animations using contour extraction, hatching and spot color. The grasp
+animation uses Shadow Hand geometry. See the CAD attribution and Apache
+license below. The illustrations generated for the cover and About page
+are independent of that model.
+
 How a robot feels a marble
 
 marble-grip.webp and optical-tip.webp are conceptual ink illustrations
@@ -10,7 +24,7 @@ Lambeta et al., DIGIT (2020), https://arxiv.org/abs/2005.14679
 Optical measurement of surface deformation
 Yuan, Dong and Adelson, GelSight (2017), https://doi.org/10.3390/s17122762
 
-Cerebra Labs hero artwork
+Original Cerebra Labs studio artwork
 
 grasp-solid.webp and grasp-cloud.webp depict the right-handed Shadow Dexterous
 Hand E3M5. Original CAD copyright 2022 Shadow Robot Company Ltd, provided under

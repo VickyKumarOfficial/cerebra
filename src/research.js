@@ -3,11 +3,11 @@ export const research = [
     slug: 'unified-world-models',
     title: 'Unified world models',
     field: 'Model architecture',
-    image: '/art/world-models.webp',
-    film: '/art/world-models.mp4',
+    image: '/art/ink/world-models.webp',
+    film: '/art/ink/world-models.mp4',
     filmCaption:
       'The robot combines what its camera sees with the position of its gripper to pick up the cup.',
-    alt: 'A robotic gripper holds a ceramic cup just above the table.',
+    alt: 'A camera faces a striped cup as a gripper approaches from above.',
     description:
       'Bringing language, body state, and a changing world into one model.',
     question: 'How can a robot connect what it hears to what it feels?',
@@ -24,11 +24,11 @@ export const research = [
     slug: 'robot-manipulation',
     title: 'Robot manipulation',
     field: 'Sensorimotor learning',
-    image: '/art/manipulation.webp',
-    film: '/art/manipulation.mp4',
+    image: '/art/ink/manipulation.webp',
+    film: '/art/ink/manipulation.mp4',
     filmCaption:
       'When the cube shifts, the gripper follows it and places it on the target.',
-    alt: 'An open gripper hovers above an orange cube resting inside the target marks.',
+    alt: 'An articulated robot arm holds an orange cube above a landing spot.',
     description:
       'Learning how contact and motion change the world around a robot.',
     question:
@@ -40,17 +40,17 @@ export const research = [
     focus:
       'How well a learned action transfers when objects, scenes, and instructions change.',
     caption:
-      'The robot adjusts its grasp after the cube moves.',
+      'A pick-and-place trial tests how the arm responds when the cube moves.',
   },
   {
     slug: 'scientific-discovery',
     title: 'Scientific discovery',
     field: 'Physical reasoning',
-    image: '/art/discovery.webp',
-    film: '/art/discovery.mp4',
+    image: '/art/ink/discovery.webp',
+    film: '/art/ink/discovery.mp4',
     filmCaption:
       'A crystal scatters X-rays into a pattern that helps reveal how its atoms are arranged.',
-    alt: 'A beam strikes a crystal. Scattered rays reach a detector, and a model shows the repeating arrangement of atoms.',
+    alt: 'A beam strikes a crystal. Scattered rays reach a detector, leaving a pattern of dots on a detector.',
     description:
       'Investigating how embodied models reason about physical phenomena.',
     question:

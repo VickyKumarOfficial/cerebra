@@ -6,19 +6,19 @@ const poses = [
   {
     name: 'Reach',
     key: 0,
-    still: '/art/grasp-reach.webp',
+    still: '/art/ink/grasp-reach.webp',
     description: 'An open robotic hand approaches a sphere resting on a table.',
   },
   {
     name: 'Contact',
     key: 67,
-    still: '/art/grasp-contact.webp',
+    still: '/art/ink/grasp-contact.webp',
     description: 'The fingers and opposing thumb close around the sphere.',
   },
   {
     name: 'Action',
     key: 111,
-    still: '/art/grasp-action.webp',
+    still: '/art/ink/grasp-action.webp',
     description:
       'The wrist turns palm-up with the sphere held in the full hand.',
   },
@@ -47,7 +47,7 @@ export default function GraspStudy({ selection, studyRef, visible, reduced }) {
       return
     }
 
-    if (!video.getAttribute('src')) video.src = '/art/grasp-cycle.mp4'
+    if (!video.getAttribute('src')) video.src = '/art/ink/grasp-cycle.mp4'
     let active = true
     let callback
     const play = () => {

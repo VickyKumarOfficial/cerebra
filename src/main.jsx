@@ -32,7 +32,7 @@ function Brand() {
       href="/"
     >
       <span className="brand-mark" aria-hidden="true" />
-      <span>Cerebra Labs</span>
+      <span>Cerebra <span className="brand-ending">Labs</span></span>
     </a>
   )
 }
@@ -136,9 +136,9 @@ function GraspViewer() {
       </div>
       <img
         className="grasp"
-        width="1320"
-        height="1140"
-        src="/art/grasp-solid.webp"
+        width="864"
+        height="576"
+        src="/art/ink/grasp-contact.webp"
         alt="The Shadow Dexterous Hand holding a sphere between its thumb and fingers."
       />
     </section>
@@ -244,10 +244,9 @@ function Approach() {
     >
       <div className="wrap method-spread">
         <div className="method-copy">
-          <p className="section-name">Approach</p>
           <h2 id="approach-title">
             From sensing <br />
-            to action.
+            <em>to action.</em>
           </h2>
           <p className="method-intro">
             A single grasp brings perception, reasoning, and movement into the
@@ -360,8 +359,8 @@ function Brief({ item }) {
         <img
           style={{ viewTransitionName: 'plate-' + item.slug }}
           src={item.image}
-          width="840"
-          height="510"
+          width="1200"
+          height="729"
           alt={item.alt}
         />
         <figcaption>{item.caption}</figcaption>

@@ -8,7 +8,7 @@ const plans = [
   {
     id: 'pilot',
     name: 'Pilot',
-    art: 'perception',
+    art: 'watch',
     summary: 'Find out whether one handling task is feasible.',
     scope: 'One task on one robot',
     terms: 'Quote per pilot',
@@ -21,7 +21,7 @@ const plans = [
   {
     id: 'integration',
     name: 'Integration',
-    art: 'reasoning',
+    art: 'gears',
     summary: 'Run a tested behavior on your own equipment.',
     scope: 'An end-to-end workflow',
     terms: 'Quote per integration',
@@ -34,7 +34,7 @@ const plans = [
   {
     id: 'partnership',
     name: 'Research partnership',
-    art: 'action',
+    art: 'scope',
     summary: 'Run a series of experiments with the lab.',
     scope: 'A joint research program',
     terms: 'Quote by milestone',
@@ -125,7 +125,7 @@ export function ProjectStart() {
           {plans.map((plan) => (
             <a key={plan.id} href={'/pricing/#' + plan.id}>
               <img
-                src={'/art/small/' + plan.art + '.webp'}
+                src={'/art/ink/' + plan.art + '-thumb.webp'}
                 alt=""
                 loading="lazy"
                 width="140"
@@ -184,7 +184,7 @@ export function Solutions() {
               aria-label={'Read ' + study.title}
               className="task-art"
             >
-              <img src={study.image} width="840" height="510" alt={study.alt} />
+              <img key={study.slug} src={study.image} width="1200" height="729" alt={study.alt} />
             </a>
             <p>{active.detail}</p>
             <dl>
@@ -224,7 +224,7 @@ export function Pricing() {
             {plans.map((plan) => (
               <article className="plan" id={plan.id} key={plan.id}>
                 <img
-                  src={'/art/' + plan.art + '.webp'}
+                  src={'/art/ink/' + plan.art + '.webp'}
                   alt=""
                   width="840"
                   height="510"
@@ -247,7 +247,7 @@ export function Pricing() {
       </section>
       <section className="questions">
         <div className="wrap project-layout">
-          <h2>Pricing questions</h2>
+          <h2>Pricing <em>questions.</em></h2>
           <div>
             {questions.map(([question, answer]) => (
               <div key={question}>
@@ -264,7 +264,7 @@ export function Pricing() {
 
 export function About() {
   return (
-    <section className="project-page" data-enter="">
+    <section className="project-page about" data-enter="">
       <div className="wrap project-layout">
         <div>
           <h1>
@@ -277,8 +277,8 @@ export function About() {
           </p>
           <p>
             We study how a model connects language, vision and touch. With
-            robotics teams, we can test one question at a time. Can a robot
-            still lift a cup when the handle faces away?
+            robotics teams, we can test one question at a time. How gently
+            can a hand pick up an apple without bruising it?
           </p>
           <div className="cover-actions">
             <a href="/#research" className="cover-link">
@@ -294,10 +294,10 @@ export function About() {
         </div>
         <img
           className="about-study"
-          src="/art/grasp-action.webp"
-          width="864"
-          height="576"
-          alt="A robotic hand turns palm up with the orange sphere in its grasp."
+          src="/art/ink/apple.webp"
+          width="1210"
+          height="506"
+          alt="An articulated metal hand cradles a ripe apple."
         />
       </div>
     </section>
@@ -369,6 +369,8 @@ export function Contact() {
           <a href="/pricing/" className="text-link">
             Compare plans <ArrowUpRight size={16} />
           </a>
+          <img className="draft-hand" src="/art/ink/draft.webp" width="1080" height="624"
+            alt="A robot hand draws a fine line with an orange pencil." />
         </div>
         <form onSubmit={prepareBrief}>
           <label htmlFor="plan">Project plan</label>

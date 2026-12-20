@@ -123,11 +123,14 @@
     max-width: 220px;
   }
   .contact-drawing {
-    width: min(100%, 340px);
+    width: min(100%, 360px);
     justify-self: center;
   }
 }
 @media (max-width: 700px) {
+  .touch-link img {
+    width: clamp(55px, 16vw, 80px);
+  }
   .marble-story,
   .touch-detail {
     grid-template-columns: 1fr;
