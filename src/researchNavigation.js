@@ -41,7 +41,12 @@ export function useResearchNavigation() {
         const plate =
           document.querySelector('.brief-plate img') ||
           (matchMedia('(max-width:700px)').matches
-            ? selectedLink?.querySelector('img')
+            ? selectedLink
+                ?.closest('.index-entry-group')
+                ?.querySelector('.visible-plate') ||
+              selectedLink
+                ?.closest('.index-entry-group')
+                ?.querySelector('.entry-thumb')
             : document.querySelector('.visible-plate'))
         if (plate) {
           try {

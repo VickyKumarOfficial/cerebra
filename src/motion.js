@@ -1,9 +1,44 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import gsap from 'gsap'
 import Lenis from 'lenis'
 import 'lenis/dist/lenis.css'
 
 export { gsap }
+
+export function useMediaQuery(query) {
+  const [matches, setMatches] = useState(() => matchMedia(query).matches)
+  useEffect(() => {
+    const media = matchMedia(query)
+    const update = () => setMatches(media.matches)
+    update()
+    media.addEventListener('change', update)
+    return () => media.removeEventListener('change', update)
+  }, [query])
+  return matches
+}
+
+// Playback and timed text share the same viewport and document-visibility rules.
+export function useVisibleElement(ref) {
+  const [visible, setVisible] = useState(false)
+  useEffect(() => {
+    let inView = false
+    const update = () => setVisible(inView && !document.hidden)
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.intersectionRatio >= 0.25
+        update()
+      },
+      { threshold: 0.25 },
+    )
+    observer.observe(ref.current)
+    document.addEventListener('visibilitychange', update)
+    return () => {
+      observer.disconnect()
+      document.removeEventListener('visibilitychange', update)
+    }
+  }, [ref])
+  return visible
+}
 
 // Keep touch, keyboard, and history on the native document scroller.
 export function useSmoothNavigation() {

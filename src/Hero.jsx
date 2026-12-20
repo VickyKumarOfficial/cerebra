@@ -1,5 +1,5 @@
-import React, { useLayoutEffect, useRef, useState } from 'react'
-import { ArrowDownRight, ArrowUpRight, RotateCcw } from 'lucide-react'
+import React, { useLayoutEffect, useRef } from 'react'
+import { ArrowDownRight, ArrowUpRight } from 'lucide-react'
 import { gsap } from './motion'
 
 const base = '/art/study-contact'
@@ -10,14 +10,13 @@ const passes = [
 
 export default function Hero() {
   const art = useRef(null)
-  const sequence = useRef(null)
-  const [canReplay, setCanReplay] = useState(false)
 
   useLayoutEffect(() => {
     const plate = art.current
     const layers = Array.from(plate.querySelectorAll('img'))
     const light = plate.querySelector('.scan-light')
     const media = matchMedia('(prefers-reduced-motion: reduce)')
+    let sequence
     let disposed = false
     let visible = false
     let loaded = false
@@ -25,10 +24,9 @@ export default function Hero() {
     let fallback
 
     function settle(material = 'solid') {
-      sequence.current?.kill()
-      sequence.current = null
+      sequence?.kill()
+      sequence = null
       plate.dataset.material = material
-      setCanReplay(false)
     }
 
     function begin() {
@@ -44,7 +42,7 @@ export default function Hero() {
           plate.dataset.material = 'solid'
         },
       })
-      sequence.current = timeline
+      sequence = timeline
       for (const pass of passes) {
         // Both edges use the same slope. The filled material stays after the light passes.
         timeline.fromTo(
@@ -59,7 +57,6 @@ export default function Hero() {
           pass.at,
         )
       }
-      setCanReplay(true)
     }
 
     function preference() {
@@ -73,9 +70,9 @@ export default function Hero() {
       }
     }
     function visibility() {
-      if (document.hidden) sequence.current?.pause()
+      if (document.hidden) sequence?.pause()
       else if (visible) {
-        sequence.current?.resume()
+        sequence?.resume()
         begin()
       }
     }
@@ -83,7 +80,7 @@ export default function Hero() {
       ([entry]) => {
         visible = entry.isIntersecting
         if (visible) visibility()
-        else sequence.current?.pause()
+        else sequence?.pause()
       },
       { threshold: 0.18 },
     )
@@ -108,29 +105,12 @@ export default function Hero() {
     return () => {
       disposed = true
       observer.disconnect()
-      sequence.current?.kill()
-      sequence.current = null
+      sequence?.kill()
+      sequence = null
       media.removeEventListener('change', preference)
       document.removeEventListener('visibilitychange', visibility)
     }
   }, [])
-
-  function replay() {
-    if (!sequence.current) return
-    const { top, bottom, height } = art.current.getBoundingClientRect()
-    const visibleHeight = Math.min(innerHeight, bottom) - Math.max(0, top)
-    if (visibleHeight < Math.min(innerHeight, height) * 0.75) {
-      art.current
-        .closest('.study')
-        .scrollIntoView({ behavior: 'instant', block: 'start' })
-    }
-    art.current.dataset.material = 'points'
-    sequence.current.restart()
-    gsap.set(
-      art.current.querySelectorAll('.infill-hand,.solid-hand,.scan-light'),
-      { '--edge': '-22%' },
-    )
-  }
 
   return (
     <section className="study" aria-labelledby="hero-title">
@@ -180,22 +160,17 @@ export default function Hero() {
           <p className="cover-deck">
             We build AI that learns from sight, touch, and movement.
           </p>
-          <a className="cover-link" href="#research">
-            Explore research <ArrowDownRight size={16} />
-          </a>
-        </div>
-      </div>
-      <div className="cover-foot">
-        <div className="wrap">
-          <a href="?research=robot-manipulation#grasp-viewer">
-            Shadow Dexterous Hand <span className="model-id">E3M5</span>
-            <ArrowUpRight size={13} />
-          </a>
-          {canReplay && (
-            <button type="button" onClick={replay}>
-              <RotateCcw size={13} /> Replay reveal
-            </button>
-          )}
+          <div className="cover-actions">
+            <a className="cover-link" href="#research">
+              Explore research <ArrowDownRight size={16} />
+            </a>
+            <a
+              className="cover-inspect"
+              href="?research=robot-manipulation#grasp-viewer"
+            >
+              Inspect the hand <ArrowUpRight size={14} />
+            </a>
+          </div>
         </div>
       </div>
     </section>

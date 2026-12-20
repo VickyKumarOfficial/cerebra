@@ -39,13 +39,17 @@ Cerebra Labs is the requested website branding. External source pages and the co
 
 ## Implementation and verification
 
-The homepage, model tabs, and research articles are in `src/main.jsx`. The shareable `?research=` URLs work directly on a static host. `src/researchNavigation.js` carries the selected plate between views and restores the selected entry on Back. Research copy and external destinations live in `src/research.js`.
+The homepage, Approach tabs, and research articles are in `src/main.jsx`. The research gallery is in `src/ResearchIndex.jsx`. The shareable `?research=` URLs work directly on a static host. `src/researchNavigation.js` carries the selected plate between views and restores the selected entry on Back. Research copy and external destinations live in `src/research.js`.
 
 The theme and responsive layouts live in `src/styles.css`. The dark studio cover opens onto a paper-colored research index. Instrument Serif, DM Sans, and IBM Plex Mono ship locally. Find license notices in `public/THIRD-PARTY-NOTICES.txt`.
 
-`src/Hero.jsx` opens with a point rendering of the Shadow Dexterous Hand. Two diagonal, silhouette-masked GSAP sweeps reveal the matching infill and solid images in order. Each completed sweep preserves its material. The hand settles after 4.33 seconds of visible playback. Replay runs the sequence again. The three WebPs share a 1480 × 1000 camera crop and alpha channel. Their CAD attribution and license are in `public/art/CREDITS.txt`.
+`src/Hero.jsx` opens with a point rendering of the Shadow Dexterous Hand. Two diagonal, silhouette-masked GSAP sweeps reveal the matching infill and solid images in order. Each completed sweep preserves its material. The hand settles after 4.33 seconds of visible playback. The three WebPs share a 1480 × 1000 camera crop and alpha channel. Their CAD attribution and license are in `public/art/CREDITS.txt`.
 
-Approach pairs the Perception, Reasoning, and Action tabs with `src/GraspStudy.jsx`. The hand plays once when the player comes into view. Its 1.51 MiB WebP atlas loads near the section. The 6000 × 2430 atlas holds 58 rendered exposures in rows of ten. Each tile is 600 × 405 pixels. Reach, Contact, and Hold are exposures 1, 28, and 58 in the player. The native range, pose buttons, and play/pause work independently of scrolling. Full-size stills supply the key poses. A reduced-motion preference shows the solid hero immediately and disables automatic gestures. Explicit playback under reduced motion steps through the three key poses.
+Each Research index illustration has a 3.6-second silent H.264 clip. Sensory traces meet on the copper loop, a cube moves through its previous poses, and a scan reveals an illustrative intensity field. Hover or focus a desktop entry to select its film. On a phone, the thumbnail expands its illustration below the row and the title opens the article. Only the visible selection loads its film. Reduced motion keeps the illustrated poster. Regenerate the clips with `python3 scripts/research_motion.py` using Python, NumPy, Pillow, and FFmpeg with libx264.
+
+Approach advances every two seconds while its tabs or hand illustration are visible. Perception, Reasoning, and Action select Reach, Contact, and Hold in `src/GraspStudy.jsx`. The pose title uses the section’s display typeface. Focusing a tab or its text holds the selection for reading. Leaving keyboard focus lets the cycle resume. Reduced motion keeps the tabs manual and changes poses instantly.
+
+The hand’s 1.51 MiB WebP atlas loads near Approach when motion is enabled. Its 6000 × 2430 sheet holds 58 rendered exposures in rows of ten. Each tile is 600 × 405 pixels. The three key poses use full-resolution stills. Interrupted gestures move from the current exposure to the newly selected pose.
 
 `src/motion.js` connects Lenis wheel scrolling to the GSAP ticker. Touch scrolling stays native. Research entries retain shared-image navigation, focus restoration, and the manipulation article’s Solid and Points inspection.
 
@@ -55,14 +59,13 @@ The lab pairs Shiva Mudide’s profile with the founder’s essay. Its illustrat
 
 Open the local production preview using the commands above.
 
-1. Watch the hero from a fresh load. Check dots, the first sweep’s persistent fill, then solid metal. Wait for the hand to rest. Use Replay reveal to run both passes again. On a phone, scroll until only the replay control remains visible, then tap it. The hand should come back into view before the sweep.
-2. Use Explore research, open an article, and use Back. Check that keyboard focus and the selected illustration return to the same entry. Refresh each article to verify its direct URL. Open the manipulation article and switch between Solid and Points.
-3. Navigate to Approach. Check that the grasp plays on entry. Pause mid-grasp, resume, and select Reach, Contact, and Hold. Scrub with a pointer and the arrow keys. Switch the model tabs with Left, Right, Home, and End and read the corresponding explanation.
-4. Open the mobile menu with Enter, close it with Escape, then follow each section link. Inspect the hero, film controls, and essay cover at 320, 390, 700, 701, 768, 1024, and 1440 CSS pixels.
-5. Enable reduced motion, reload, then check for a static hero and a resting grasp. Exercise the manual film controls. Disable the preference and replay the hero.
-6. Follow the founder, essay, and contact links. The existing Nutation Research service handles contact submissions.
+1. Watch the dotted hero resolve into a solid hand in two sweeps. Follow Inspect the hand to open the Solid and Points comparison in the manipulation article.
+2. Hover and focus each research entry. Watch the selected illustration animate once and settle into its poster. On a phone, expand each thumbnail, select a title, and use Back. Check the restored row, focus and expanded illustration.
+3. Navigate to Approach. Watch the tab, explanatory text, upper-left pose title, and hand change together at two-second intervals. Select a tab, hold it for reading, and exercise Left, Right, Home, and End. Tab away to resume. Check that the caption clears the moving hand at phone and desktop widths.
+4. Enable reduced motion and reload. Check the solid hero, static research posters, and manual model tabs. Check that the films and motion atlas stay off the network path.
+5. Check mobile navigation, the founder and essay links, article refresh, and the existing contact service. Inspect the homepage at 320, 390, 700, 701, 768, 1024, and 1440 CSS pixels.
 
-The production build passed at all seven viewport widths. Browser checks covered both material sweeps, replay, reduced motion, deferred atlas loading, model tabs, all 58 exposures, touch controls, article refresh, and keyboard focus on Back. Direct requests to the founder profile, essay, and contact page returned HTTP 200. Automated axe scans at 390 and 1440 CSS pixels found zero violations under the WCAG A and AA rules tested. Phone testing used browser viewports.
+The production build passed at all seven viewport widths. Browser checks covered animated research selections, restored focus and phone expansion on Back, two-second tab timing, synchronized poses, reduced motion, and the absence of transport controls. Automated axe scans at 390 and 1440 CSS pixels found zero violations under the WCAG A and AA rules tested. Phone checks used browser viewports.
 
 ## Delivery
 

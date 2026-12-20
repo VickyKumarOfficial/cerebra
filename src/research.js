@@ -12,6 +12,9 @@ export const research = [
     title: 'Unified world models',
     field: 'Model architecture',
     image: '/art/world-models.webp',
+    film: '/art/world-models.mp4',
+    filmCaption:
+      'Signals from different senses meet on one surface, representing a shared model of the world.',
     alt: 'A folded copper-colored lattice forms a continuous loop.',
     description:
       'Bringing language, body state, and a changing world into one model.',
@@ -30,6 +33,9 @@ export const research = [
     title: 'Robot manipulation',
     field: 'Sensorimotor learning',
     image: '/art/manipulation.webp',
+    film: '/art/manipulation.mp4',
+    filmCaption:
+      'The cube moves and turns. Each outline marks an earlier pose.',
     alt: 'Successive poses of an orange cube trace a curved path through space.',
     description:
       'Learning how contact and motion change the world around a robot.',
@@ -49,6 +55,9 @@ export const research = [
     title: 'Scientific discovery',
     field: 'Physical reasoning',
     image: '/art/discovery.webp',
+    film: '/art/discovery.mp4',
+    filmCaption:
+      'A scan reveals peaks. Taller peaks indicate stronger signals in this illustrative field.',
     alt: 'A green, finely meshed surface rises into a cluster of peaks.',
     description:
       'Investigating how embodied models reason about physical phenomena.',

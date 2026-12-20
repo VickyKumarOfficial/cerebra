@@ -16,7 +16,8 @@ import '@fontsource/ibm-plex-mono/latin-400.css'
 import { labLinks, research } from './research'
 import GraspStudy from './GraspStudy'
 import Hero from './Hero'
-import { useSmoothNavigation } from './motion'
+import Research from './ResearchIndex'
+import { useSmoothNavigation, useVisibleElement, useMediaQuery } from './motion'
 import { useResearchNavigation } from './researchNavigation'
 import '@fontsource/instrument-serif/latin-400-italic.css'
 import './styles.css'
@@ -167,91 +168,6 @@ function GraspViewer() {
   )
 }
 
-function Research() {
-  const [selected, setSelected] = useState(
-    () =>
-      research.find((item) => item.slug === history.state?.researchEntry) ||
-      research[0],
-  )
-  return (
-    <section
-      className="section index-section"
-      id="research"
-      aria-labelledby="research-title"
-    >
-      <div className="wrap">
-        <div className="index-heading">
-          <h2 id="research-title">Research index.</h2>
-          <p>
-            Our work connects robot movement, world models, and scientific
-            discovery.
-          </p>
-        </div>
-        <div className="index-spread">
-          <div className="index-entries">
-            {research.map((item) => (
-              <a
-                key={item.slug}
-                id={'entry-' + item.slug}
-                href={'?research=' + item.slug}
-                className={
-                  'index-entry' + (selected === item ? ' is-current' : '')
-                }
-                onFocus={() => setSelected(item)}
-                onPointerMove={(event) => {
-                  // Restoring the index can place a different row under a stationary pointer.
-                  if (
-                    event.pointerType !== 'touch' &&
-                    (event.movementX || event.movementY)
-                  ) {
-                    setSelected(item)
-                  }
-                }}
-                onPointerDown={() => setSelected(item)}
-              >
-                <img
-                  className="entry-thumb"
-                  style={{ viewTransitionName: 'plate-' + item.slug }}
-                  src={item.image}
-                  alt=""
-                  loading="lazy"
-                />
-                <div>
-                  <span className="field">{item.field}</span>
-                  <h3>{item.title}</h3>
-                  <p>{item.description}</p>
-                </div>
-                <ArrowUpRight size={24} strokeWidth={1.4} />
-              </a>
-            ))}
-          </div>
-          <figure className="index-figure">
-            <a
-              className="index-plate"
-              href={'?research=' + selected.slug}
-              aria-label={'Read ' + selected.title}
-              style={{ viewTransitionName: 'plate-' + selected.slug }}
-            >
-              {research.map((item) => (
-                <img
-                  key={item.slug}
-                  src={item.image}
-                  alt=""
-                  loading="lazy"
-                  width="840"
-                  height="510"
-                  className={selected === item ? 'visible-plate' : ''}
-                />
-              ))}
-            </a>
-            <figcaption>{selected.caption}</figcaption>
-          </figure>
-        </div>
-      </div>
-    </section>
-  )
-}
-
 const stages = [
   {
     name: 'Perception',
@@ -273,7 +189,31 @@ const stages = [
 function Approach() {
   const [index, setIndex] = useState(0)
   const buttons = useRef([])
-  const stage = stages[index]
+  const navigation = useRef(null)
+  const study = useRef(null)
+  const copy = useRef(null)
+  const tabsVisible = useVisibleElement(navigation)
+  const studyVisible = useVisibleElement(study)
+  const inView = tabsVisible || studyVisible
+  const reduced = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const [reading, setReading] = useState(false)
+  const cycling = inView && !reduced && !reading
+  useEffect(() => {
+    if (!inView && !copy.current.contains(document.activeElement))
+      setReading(false)
+  }, [inView])
+  useEffect(() => {
+    if (!cycling) return
+    const timer = window.setInterval(
+      () => setIndex((i) => (i + 1) % stages.length),
+      2000,
+    )
+    return () => window.clearInterval(timer)
+  }, [cycling])
+  function select(next) {
+    setReading(true)
+    setIndex(next)
+  }
   function navigate(event, current) {
     const next = {
       ArrowRight: (current + 1) % stages.length,
@@ -283,7 +223,7 @@ function Approach() {
     }[event.key]
     if (next === undefined) return
     event.preventDefault()
-    setIndex(next)
+    select(next)
     buttons.current[next].focus()
   }
   return (
@@ -293,7 +233,15 @@ function Approach() {
       aria-labelledby="approach-title"
     >
       <div className="wrap method-spread">
-        <div className="method-copy">
+        <div
+          className="method-copy"
+          ref={copy}
+          onFocusCapture={() => setReading(true)}
+          onBlurCapture={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget))
+              setReading(false)
+          }}
+        >
           <p className="section-name">Approach</p>
           <h2 id="approach-title">
             From sensing <br />
@@ -304,28 +252,34 @@ function Approach() {
             same loop.
           </p>
           <div
-            role="tablist"
-            aria-label="Parts of the model"
-            className="stage-tabs"
+            className="stage-navigation"
+            ref={navigation}
+            data-cycling={cycling}
           >
-            {stages.map((s, i) => (
-              <button
-                key={s.name}
-                id={'stage-' + i}
-                role="tab"
-                type="button"
-                aria-selected={i === index}
-                aria-controls="stage-panel"
-                tabIndex={i === index ? 0 : -1}
-                ref={(el) => {
-                  buttons.current[i] = el
-                }}
-                onKeyDown={(e) => navigate(e, i)}
-                onClick={() => setIndex(i)}
-              >
-                {s.name}
-              </button>
-            ))}
+            <div
+              role="tablist"
+              aria-label="Parts of the model"
+              className="stage-tabs"
+            >
+              {stages.map((s, i) => (
+                <button
+                  key={s.name}
+                  id={'stage-' + i}
+                  role="tab"
+                  type="button"
+                  aria-selected={i === index}
+                  aria-controls="stage-panel"
+                  tabIndex={i === index ? 0 : -1}
+                  ref={(el) => {
+                    buttons.current[i] = el
+                  }}
+                  onKeyDown={(e) => navigate(e, i)}
+                  onClick={() => select(i)}
+                >
+                  {s.name}
+                </button>
+              ))}
+            </div>
           </div>
           <div
             className="stage-panel"
@@ -334,13 +288,24 @@ function Approach() {
             id="stage-panel"
             aria-labelledby={'stage-' + index}
           >
-            <div key={stage.name} className="stage-text">
-              <h3>{stage.title}</h3>
-              <p>{stage.copy}</p>
-            </div>
+            {stages.map((stage, i) => (
+              <div
+                key={stage.name}
+                className="stage-text"
+                aria-hidden={i !== index || undefined}
+              >
+                <h3>{stage.title}</h3>
+                <p>{stage.copy}</p>
+              </div>
+            ))}
           </div>
         </div>
-        <GraspStudy />
+        <GraspStudy
+          stage={index}
+          studyRef={study}
+          visible={studyVisible}
+          reduced={reduced}
+        />
       </div>
     </section>
   )
