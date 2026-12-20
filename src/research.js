@@ -14,7 +14,7 @@ export const research = [
     image: '/art/world-models.webp',
     film: '/art/world-models.mp4',
     filmCaption:
-      'The camera locates the cup. Joint sensors locate the gripper. A world model combines both to guide the lift.',
+      'The robot combines what its camera sees with the position of its gripper to pick up the cup.',
     alt: 'A robotic gripper holds a ceramic cup just above the table.',
     description:
       'Bringing language, body state, and a changing world into one model.',
@@ -35,8 +35,8 @@ export const research = [
     image: '/art/manipulation.webp',
     film: '/art/manipulation.mp4',
     filmCaption:
-      'The cube moves and turns. Each outline marks an earlier pose.',
-    alt: 'Successive poses of an orange cube trace a curved path through space.',
+      'When the cube shifts, the gripper follows it and places it on the target.',
+    alt: 'An open gripper hovers above an orange cube resting inside the target marks.',
     description:
       'Learning how contact and motion change the world around a robot.',
     question:
@@ -48,7 +48,7 @@ export const research = [
     focus:
       'How well a learned action transfers when objects, scenes, and instructions change.',
     caption:
-      'A sequence of object poses illustrates translation and rotation during manipulation.',
+      'The robot adjusts its grasp after the cube moves.',
   },
   {
     slug: 'scientific-discovery',
@@ -57,8 +57,8 @@ export const research = [
     image: '/art/discovery.webp',
     film: '/art/discovery.mp4',
     filmCaption:
-      'A scan reveals peaks. Taller peaks indicate stronger signals in this illustrative field.',
-    alt: 'A green, finely meshed surface rises into a cluster of peaks.',
+      'A crystal scatters X-rays into a pattern that helps reveal how its atoms are arranged.',
+    alt: 'A beam strikes a crystal. Scattered rays reach a detector, and a model shows the repeating arrangement of atoms.',
     description:
       'Investigating how embodied models reason about physical phenomena.',
     question:
@@ -70,6 +70,6 @@ export const research = [
     focus:
       'Reasoning across materials, experimental observations, and physical interaction.',
     caption:
-      'Illustrative intensity peaks. This graphic is a conceptual study, not experimental data.',
+      'Illustration of X-ray diffraction. The spots on the detector carry clues about the spacing and arrangement of atoms.',
   },
 ]

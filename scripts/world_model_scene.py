@@ -2,13 +2,14 @@
 # requires-python = "==3.11.*"
 # dependencies = ["bpy==4.5.4", "numpy==1.26.4", "pillow==13.0.0"]
 # ///
-"""Render the cup study locally with Blender's CPU renderer.
+"""Render the cup study locally with Blender Cycles.
 
 Run `uv run --script scripts/world_model_scene.py both` once to provision the
 dependencies. Thereafter `uv run --offline --script scripts/world_model_scene.py
 both` rebuilds the poster and MP4. The clip also requires FFmpeg with libx264.
 """
 
+import os
 from argparse import ArgumentParser
 from math import cos, pi, radians, sin
 from pathlib import Path
@@ -22,7 +23,6 @@ from PIL import Image, ImageFilter
 
 SIZE = (840, 510)
 FPS = 24
-COUNT = 120
 OUT = Path(__file__).resolve().parents[1] / "public" / "art"
 
 
@@ -270,7 +270,7 @@ def setup():
     cam = bpy.data.cameras.new("Plate camera")
     ob = bpy.data.objects.new("Plate camera", cam)
     bpy.context.collection.objects.link(ob)
-    aim = Vector((-1.16, 0, 1.105))
+    aim = Vector((0, 0, 1.3))
     ob.location = aim + Vector((2.25, -9.10, 3.25))
     ob.rotation_euler = (aim - ob.location).to_track_quat("-Z", "Y").to_euler()
     cam.lens = 73
@@ -280,13 +280,6 @@ def setup():
     lamp("Vertical reflection", (3.0, -1.5, 3.0), (0, 0, 1.0), 195, 1.2, 3.6, (0.87, 0.92, 1.0))
     lamp("Copper rim", (1.2, 2.55, 4.05), (0, 0, 1.15), 470, 2.2, 0.84, (1.0, 0.78, 0.52))
     return sc, cup, gripper, jaws, floor
-
-
-def pose(cup, gripper, jaws, opening, lift):
-    cup.location.z = lift
-    gripper.location.z = lift
-    for sign, jaw in zip((-1, 1), jaws):
-        jaw.location.x = (opening + 0.094) * sign
 
 
 def shot(sc, path, samples):
@@ -299,123 +292,190 @@ def shot(sc, path, samples):
         return im.convert("RGBA")
 
 
-def grade(image):
-    # A photographic falloff reserves the left third for the live caption.
-    data = np.array(image.convert("RGB"), dtype=float)
-    x = np.linspace(0, 1, data.shape[1])
-    s = np.clip((x - 0.25) / 0.36, 0, 1)
-    s = s * s * (3 - 2 * s)
-    weight = 0.11 + 0.89 * s
-    ink = np.array([28, 25, 23])
-    return Image.fromarray(np.uint8(ink * (1 - weight[None, :, None]) + data * weight[None, :, None]))
+def camera_view(sc, target, offset, lens):
+    aim = Vector(target)
+    camera = sc.camera
+    camera.location = aim + Vector(offset)
+    camera.rotation_euler = (aim - camera.location).to_track_quat("-Z", "Y").to_euler()
+    camera.data.lens = lens
+
+
+def between(frame, start, end):
+    return cubic((frame - start) / (end - start))
+
+
+def encode_video(path, frames):
+    command = [
+        "ffmpeg",
+        "-v",
+        "error",
+        "-y",
+        "-f",
+        "rawvideo",
+        "-pix_fmt",
+        "rgb24",
+        "-s",
+        f"{SIZE[0]}x{SIZE[1]}",
+        "-r",
+        str(FPS),
+        "-i",
+        "-",
+        "-an",
+        "-c:v",
+        "libx264",
+        "-preset",
+        "slow",
+        "-crf",
+        "18",
+        "-vf",
+        "scale=out_color_matrix=bt709,format=yuv420p",
+        "-colorspace",
+        "bt709",
+        "-color_primaries",
+        "bt709",
+        "-color_trc",
+        "iec61966-2-1",
+        "-movflags",
+        "+faststart",
+        str(path),
+    ]
+    with Popen(command, stdin=PIPE) as encoder:
+        for frame in frames:
+            encoder.stdin.write(frame.convert("RGB").tobytes())
+        encoder.stdin.close()
+        if encoder.wait():
+            raise RuntimeError(f"FFmpeg did not finish {path.name}")
+
+
+def use_local_device(sc):
+    # Both studies render with Cycles. Metal can be selected for a workstation with a supported GPU.
+    if os.getenv("CEREBRA_RENDER_DEVICE", "CPU") == "METAL":
+        prefs = bpy.context.preferences.addons["cycles"].preferences
+        prefs.compute_device_type = "METAL"
+        prefs.refresh_devices()
+        if any(d.type == "METAL" and d.use for d in prefs.devices):
+            sc.cycles.device = "GPU"
+
+
+def world_pose(sc, cup, head, jaws, i):
+    travel = between(i, 60, 87)
+    lower = between(i, 79, 100)
+    close = between(i, 101, 111)
+    lift = 0.46 * between(i, 111, 136)
+    cup.location = (-0.50, -0.07, lift)
+    head.location = (1.16 - 1.66 * travel, 0.30 - 0.37 * travel, 0.64 * (1 - lower) + lift)
+    head.rotation_euler.z = radians(10 - 27 * travel)
+    for sign, jaw in zip((-1, 1), jaws):
+        jaw.location.x = (0.094 + 0.21 * (1 - close)) * sign
+    track = between(i, 68, 135)
+    camera_view(
+        sc,
+        (0.02 - 0.73 * track, 0, 1.48 - 0.14 * track + 0.43 * lift),
+        (2.0, -9.2, 3.18),
+        55 + 9 * track,
+    )
+
+
+def measured_view(cut):
+    """A projected pose drawing from the same camera and gripper geometry as the plate."""
+    matte = np.asarray(cut.getchannel("A"), dtype=float) / 255
+    thin = np.asarray(cut.getchannel("A").filter(ImageFilter.MinFilter(5)), dtype=float) / 255
+    silhouette = np.clip(matte - thin, 0, 1)
+    detail = np.asarray(cut.convert("L").filter(ImageFilter.FIND_EDGES), dtype=float) / 255
+    ink = np.clip(0.13 * matte + 0.92 * silhouette + 1.15 * detail * matte, 0, 1)
+    result = Image.new("RGBA", SIZE, (249, 194, 117, 0))
+    result.putalpha(Image.fromarray(np.uint8(255 * ink)))
+    return result
+
+
+def place(image, source_center, target_center, magnification):
+    x, y = source_center
+    tx, ty = target_center
+    inv = 1 / magnification
+    return image.transform(
+        SIZE,
+        Image.Transform.AFFINE,
+        (inv, 0, x - tx * inv, 0, inv, y - ty * inv),
+        resample=Image.Resampling.BICUBIC,
+    )
+
+
+def inputs(alone, paired, cut):
+    from PIL import ImageDraw
+
+    measured = measured_view(cut)
+    x0, y0, x1, y1 = cut.getchannel("A").getbbox()
+    machine_center = np.array([(x0 + x1) / 2, (y0 + y1) / 2])
+    cup_center = np.array([307.0, 350.0])
+    drafting = Image.new("RGB", SIZE, "#232824")
+    draw = ImageDraw.Draw(drafting)
+    for x in range(0, SIZE[0], 32):
+        draw.line((x, 0, x, SIZE[1]), fill="#343934")
+    for y in range(0, SIZE[1], 32):
+        draw.line((0, y, SIZE[0], y), fill="#343934")
+    for i in range(61):
+        merge = between(i, 25, 57)
+        # The split apertures move into one camera. Both affine maps end at identity.
+        border = round(420 + (SIZE[0] - 420) * merge)
+        optical_center = np.array([213, 327]) * (1 - merge) + cup_center * merge
+        pose_center = np.array([635, 254]) * (1 - merge) + machine_center * merge
+        physical = Image.blend(alone, paired, between(i, 42, 60))
+        left = place(physical, cup_center, optical_center, 1 + 0.18 * (1 - merge))
+        right = place(measured, machine_center, pose_center, 1 + 0.14 * (1 - merge))
+        frame = drafting.copy()
+        frame.paste(left.crop((0, 0, border, SIZE[1])), (0, 0))
+        strength = 1 - between(i, 47, 60)
+        if strength > 0:
+            opacity = [round(a * strength) for a in range(256)]
+            frame.paste(right, mask=right.getchannel("A").point(opacity))
+        if border < SIZE[0]:
+            pen = ImageDraw.Draw(frame)
+            pen.line((border, 0, border, SIZE[1]), fill="#debb88", width=3)
+        yield frame
 
 
 def produce(mode, target_dir):
     sc, cup, head, jaws, floor = setup()
-    objects = list(head.children_recursive)
+    use_local_device(sc)
     with TemporaryDirectory(dir=target_dir, prefix=".world-study-") as scratch:
         tmp = Path(scratch)
         path = tmp / "pass.png"
-        pose(cup, head, jaws, 0, 0.305)
-        final = grade(shot(sc, path, 48))
-        poster = tmp / "world-models.webp"
+        world_pose(sc, cup, head, jaws, 143)
+        poster = shot(sc, path, 40).convert("RGB")
         if mode in ("poster", "both"):
-            final.save(poster, quality=91, method=6)
-        if mode == "poster":
-            poster.replace(target_dir / poster.name)
-            return
-        pose(cup, head, jaws, 0.15, 0)
-        for obj in objects:
-            obj.hide_render = True
-        alone = grade(shot(sc, path, 40))
-        for obj in objects:
-            obj.hide_render = False
-        assembled = grade(shot(sc, path, 36))
-        # Camera-space registration uses the gripper's actual projected silhouette
-        # and the same lit bevels and joints that appear in the final photograph.
-        for obj in cup.children_recursive:
-            obj.is_holdout = True
-        floor.hide_render = True
-        sc.render.film_transparent = True
-        cut = shot(sc, path, 24)
-        for obj in cup.children_recursive:
-            obj.is_holdout = False
-        floor.hide_render = False
-        sc.render.film_transparent = False
-        matte = np.asarray(cut.getchannel("A")) / 255.0
-        outline = np.asarray(cut.getchannel("A").filter(ImageFilter.MinFilter(5)))
-        contour = np.clip(matte - outline / 255.0, 0, 1)
-        highlights = np.asarray(cut.convert("L").filter(ImageFilter.FIND_EDGES)) / 255.0
-        strength = np.clip(0.13 * matte + 0.92 * contour + highlights * matte * 0.91, 0, 1)
-        digital = Image.blend(alone, assembled, 0.15)
-        digital = Image.fromarray(
-            np.uint8(
-                np.asarray(digital) * (1 - strength[:, :, None])
-                + np.array([242, 183, 108]) * strength[:, :, None]
-            )
-        )
-        sx = np.arange(SIZE[0])[None, :]
-        sy = np.arange(SIZE[1])[:, None]
-        sweep = sy * 0.82 + sx * 0.18
-        temp = tmp / "world-models.mp4"
-        command = [
-            "ffmpeg",
-            "-v",
-            "error",
-            "-y",
-            "-f",
-            "rawvideo",
-            "-pix_fmt",
-            "rgb24",
-            "-s",
-            "840x510",
-            "-r",
-            str(FPS),
-            "-i",
-            "-",
-            "-an",
-            "-c:v",
-            "libx264",
-            "-preset",
-            "slow",
-            "-crf",
-            "18",
-            "-vf",
-            "scale=out_color_matrix=bt709,format=yuv420p",
-            "-colorspace",
-            "bt709",
-            "-color_primaries",
-            "bt709",
-            "-color_trc",
-            "iec61966-2-1",
-            "-movflags",
-            "+faststart",
-            str(temp),
-        ]
-        with Popen(command, stdin=PIPE) as encoder:
-            for i in range(COUNT):
-                if i < 30:
-                    frame = alone
-                elif i < 66:
-                    edge = 65 + 480 * cubic((i - 30) / 20)
-                    mask = Image.fromarray(np.uint8(255 * np.clip((edge - sweep) / 24, 0, 1)))
-                    frame = Image.composite(digital, alone, mask)
-                elif i < 76:
-                    frame = Image.blend(digital, assembled, cubic((i - 66) / 10))
-                elif i < 113:
-                    opening = 0.15 * (1 - cubic((i - 76) / 11))
-                    lift = 0.305 * cubic((i - 87) / 25)
-                    pose(cup, head, jaws, opening, lift)
-                    frame = grade(shot(sc, path, 20))
-                else:
-                    frame = final
-                encoder.stdin.write(frame.convert("RGB").tobytes())
-            encoder.stdin.close()
-            if encoder.wait():
-                raise RuntimeError("FFmpeg did not finish the cup study")
-        temp.replace(target_dir / "world-models.mp4")
-        if mode == "both":
-            poster.replace(target_dir / poster.name)
+            poster.save(tmp / "world-models.webp", quality=91, method=6)
+        if mode in ("clip", "both"):
+            world_pose(sc, cup, head, jaws, 60)
+            group = list(head.children_recursive)
+            for part in group:
+                part.hide_render = True
+            alone = shot(sc, path, 32).convert("RGB")
+            for part in group:
+                part.hide_render = False
+            paired = shot(sc, path, 32).convert("RGB")
+            floor.hide_render = True
+            for part in cup.children_recursive:
+                part.is_holdout = True
+            sc.render.film_transparent = True
+            cut = shot(sc, path, 20)
+            floor.hide_render = False
+            for part in cup.children_recursive:
+                part.is_holdout = False
+            sc.render.film_transparent = False
+
+            def frames():
+                yield from inputs(alone, paired, cut)
+                for i in range(61, 144):
+                    if i >= 136:
+                        yield poster
+                    else:
+                        world_pose(sc, cup, head, jaws, i)
+                        yield shot(sc, path, 14)
+
+            encode_video(tmp / "world-models.mp4", frames())
+            (tmp / "world-models.mp4").replace(target_dir / "world-models.mp4")
+        if mode in ("poster", "both"):
+            (tmp / "world-models.webp").replace(target_dir / "world-models.webp")
 
 
 if __name__ == "__main__":

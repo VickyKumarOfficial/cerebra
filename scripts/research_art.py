@@ -1,4 +1,4 @@
-"""Render the original research plates, model diagrams, and studio backplate with Pillow and NumPy."""
+"""Render the research posters and regenerate the printed site artwork."""
 from importlib.util import find_spec
 from pathlib import Path
 from subprocess import run
@@ -23,83 +23,17 @@ def save(image, name):
     image.resize((840, 510), Image.Resampling.LANCZOS).save(OUT / name, quality=86, method=6)
 
 
-def project(point, scale, tilt, spin, center):
-    x, y, z = point
-    x1 = x * np.cos(spin) - y * np.sin(spin)
-    y1 = y * np.cos(spin) + x * np.sin(spin)
-    vertical = z * np.cos(tilt) - y1 * np.sin(tilt)
-    depth = z * np.sin(tilt) + y1 * np.cos(tilt)
-    return (center[0] + scale*x1, center[1] - scale*vertical), depth
+SCENES = {
+    "world-models": "world_model_scene.py",
+    "manipulation": "manipulation_scene.py",
+    "discovery": "crystal_study.py",
+}
 
 
-def surface(image, points, camera, shadow, light, edge, close=False):
-    draw = ImageDraw.Draw(image)
-    projection = [[project(point, **camera) for point in row] for row in points]
-    faces = []
-    rows, cols, _ = points.shape
-    for i in range(rows if close else rows - 1):
-        for j in range(cols if close else cols - 1):
-            corners = [(i, j), ((i+1) % rows, j), ((i+1) % rows, (j+1) % cols), (i, (j+1) % cols)]
-            polygon = [projection[a][b][0] for a, b in corners]
-            depth = sum(projection[a][b][1] for a, b in corners)
-            normal = np.cross(points[corners[1]] - points[i,j], points[corners[3]] - points[i,j])
-            normal /= max(0.000001, np.linalg.norm(normal))
-            shade = np.clip(.46 + normal @ np.array([-.3, -.42, .66]), 0, 1)
-            color = tuple(np.uint8(np.array(shadow)*(1-shade) + np.array(light)*shade))
-            faces.append((depth, polygon, color))
-    for _, polygon, color in sorted(faces, key=lambda face: face[0]):
-        draw.polygon(polygon, fill=color)
-        draw.line([*polygon, polygon[0]], fill=edge, width=2)
-
-
-def render_world_model(mode):
-    """Use the local Blender Python, or the helper's offline uv environment."""
-    script = Path(__file__).with_name("world_model_scene.py")
-    python = [sys.executable] if find_spec("bpy") else ["uv", "run", "--offline", "--script"]
+def render_scene(name, mode):
+    script = Path(__file__).with_name(SCENES[name])
+    python = [sys.executable] if find_spec("bpy") else ["uv", "run", "--script"]
     run([*python, str(script), mode, "--out", str(OUT)], check=True)
-
-
-def world():
-    render_world_model("poster")
-    # Later printed plates rely on the original seed sequence for their paper grain.
-    RNG.standard_normal((H, W))
-
-
-def manipulation():
-    image = paper([238, 224, 197])
-    draw = ImageDraw.Draw(image)
-    verts = np.array([[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],
-                      [-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]], dtype=float)
-    faces = [[0,1,2,3], [4,5,6,7], [0,1,5,4], [1,2,6,5], [2,3,7,6], [3,0,4,7]]
-    for step in range(8):
-        t = step/7
-        center = (238+1130*t, 695-365*t-65*np.sin(t*np.pi))
-        corners = [project(p, 92+51*t, .36 + .31*t, .08+1.1*t, center) for p in verts]
-        for k, face in sorted(enumerate(faces), key=lambda pair: sum(corners[idx][1] for idx in pair[1])):
-            polygon = [corners[idx][0] for idx in face]
-            if step == 7:
-                fill = ['#c05f3c','#ef9b6e','#df8153','#da7950','#b95835','#f0a078'][k]
-                draw.polygon(polygon, fill=fill)
-                for n in range(1, 17):
-                    a, b, c, d = [np.array(p) for p in polygon]
-                    f = n/17
-                    draw.line([tuple(a*(1-f)+b*f), tuple(d*(1-f)+c*f)], fill='#cd7853', width=1)
-            tint = tuple(np.uint8(np.array([221,179,154])*(1-t) + np.array([156,72,43])*t))
-            draw.line([*polygon,polygon[0]], fill=tint, width=3 if step == 7 else 2)
-    save(image, "manipulation.webp")
-
-
-def discovery():
-    image = paper([31, 45, 41])
-    x, y = np.meshgrid(np.linspace(-2,2,73), np.linspace(-1.58,1.58,56), indexing='ij')
-    z = np.zeros_like(x)
-    for a,b,c,d in [(-.65,.44,1.42,.22),(.34,-.18,2.1,.18),(.87,.81,1.02,.13),(-1.32,-.55,.49,.16)]:
-        z += c*np.exp(-((x-a)**2+(y-b)**2)/d)
-    z += .045*np.cos(4*x+2*y)*np.sin(3*y)
-    surface(image, np.stack([x,y,z], axis=-1),
-            dict(scale=281,tilt=.54,spin=-.43,center=(831,679)),
-            (42, 70, 58), (216, 229, 177), (100, 131, 96))
-    save(image, "discovery.webp")
 
 
 def model_diagrams():
@@ -177,9 +111,10 @@ def essay_print():
 
 
 if __name__ == "__main__":
-    world()
-    manipulation()
-    discovery()
+    for scene in SCENES:
+        render_scene(scene, "poster")
+        # Preserve the original grain sequence used by the printed diagrams.
+        RNG.standard_normal((H, W))
     model_diagrams()
     darkroom()
     essay_print()
