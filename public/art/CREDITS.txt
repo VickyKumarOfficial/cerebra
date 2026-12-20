@@ -19,6 +19,10 @@ editorial illustrations of the same E3M5 CAD model. The study adds
 machined finger inlays, a modified thumb bearing, titanium and graphite
 finishes, macro studio lighting, and a vermilion reference sphere.
 
+study-contact-points.webp samples the Contact pose from the same camera.
+study-contact-infill.webp widens those samples and reveals the original metal
+and sphere finishes between them. Both retain the Contact still's alpha mask.
+
 study-motion.webp contains 20 poses from the same fixed camera. Each tile
 is 600 by 405 pixels. Read the 10-column, 2-row atlas from left to right,
 starting with the top row. Reach is frame 0, Contact is frame 9, and Hold

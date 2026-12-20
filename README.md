@@ -43,24 +43,24 @@ The homepage, model tabs, and research articles are in `src/main.jsx`. The share
 
 The theme and responsive layouts live in `src/styles.css`. The dark studio cover opens onto a paper-colored research index. Instrument Serif, DM Sans, and IBM Plex Mono ship locally. Find license notices in `public/THIRD-PARTY-NOTICES.txt`.
 
-`src/GraspStudy.jsx` displays three 1480 × 1000 key poses. Its 6000 × 810 WebP atlas contains 20 registered renders in two rows of ten. Each tile is 600 × 405 pixels. Reach, Contact, and Hold correspond to frames 0, 9, and 19. Canvas blends adjacent exposures during motion and the stills supply full detail at the key poses. The artwork illustrates a grasp with a Shadow Hand CAD model. Its source and license are in `public/art/CREDITS.txt`.
+`src/Hero.jsx` opens with a point rendering of the Shadow Dexterous Hand. Two diagonal, silhouette-masked GSAP sweeps reveal the matching infill and solid images in order. Each completed sweep preserves its material. The hand settles after 4.33 seconds of visible playback. Replay runs the sequence again. The three WebPs share a 1480 × 1000 camera crop and alpha channel. Their CAD attribution and license are in `public/art/CREDITS.txt`.
 
-GSAP handles the opening movement, pose changes, and scroll-linked grip. Manual controls take priority. `src/motion.js` connects Lenis wheel scrolling to the GSAP ticker and keeps touch scrolling native. Reduced-motion preferences bypass smooth scrolling, the opening gesture, scroll-linked posing, and shared-image transitions. The model inspection in the manipulation article retains the solid and point-cloud views.
+Approach pairs the Perception, Reasoning, and Action tabs with `src/GraspStudy.jsx`. The hand plays once when the player comes into view. Its atlas loads near the section. The native range, pose buttons, and play/pause work independently of scrolling. Full-size stills supply the key poses. A reduced-motion preference shows the solid hero immediately and disables automatic gestures. Explicit playback under reduced motion steps through the three key poses.
 
-To regenerate the diagrams, essay print, and studio backdrop with Python, Pillow, and NumPy installed, run `python3 scripts/research_art.py`.
+`src/motion.js` connects Lenis wheel scrolling to the GSAP ticker. Touch scrolling stays native. Research entries retain shared-image navigation, focus restoration, and the manipulation article’s Solid and Points inspection.
+
+The lab pairs Shiva Mudide’s profile with the founder’s essay. Its illustrated digital cover links to the original article. To regenerate the fish engraving and paper texture, run `python3 scripts/essay_engraving.py` with Pillow and NumPy installed. For the research diagrams and studio backdrop, run `python3 scripts/research_art.py`.
 
 ### Browser checks
 
 Open the local production preview using the commands above.
 
-1. Watch the opening reach, then scroll out of the cover to close the grip. Return to the top and select each pose. Scrub with the mouse or arrow keys, pause playback, and resume.
-2. Hover or focus a research entry. Open its article and use browser Back. Check that the selected illustration and keyboard focus return to the same entry. Refresh each article to check its direct URL.
-3. Open the robot manipulation article and switch between Solid and Points. Confirm both images decode.
-4. Select model stages with the left and right arrows, Home, and End. The text and diagram should match the selected tab.
-5. On a phone, open the menu with Enter and close it with Escape. Select a section and drag the full-width frame control. Repeat with reduced motion enabled.
-6. Follow the contact and founder essay links to confirm their destinations. The existing Nutation Research service handles contact submissions.
-
-The production build passed at 320, 390, 700, 701, 768, 1024, and 1440 CSS pixels. Checks covered the opening gesture, scroll grip, manual override, native range, pause and resume, section navigation, restored gallery focus, article refresh, and reduced motion. A mixed-input regression check confirmed that Back preserves the keyboard-selected research entry while the mouse remains over a different row. Phone checks used browser viewports. Automated axe scans of the homepage at 390 and 1440 pixels reported zero violations under the WCAG A and AA rules tested.
+1. Watch the hero from a fresh load. Check dots, the first sweep’s persistent fill, then solid metal. Wait for the hand to rest. Use Replay reveal to run both passes again.
+2. Use Explore research, open an article, and use Back. Check that keyboard focus and the selected illustration return to the same entry. Refresh each article to verify its direct URL. Open the manipulation article and switch between Solid and Points.
+3. Navigate to Approach. Check that the grasp plays on entry. Pause mid-grasp, resume, and select Reach, Contact, and Hold. Scrub with a pointer and the arrow keys. Switch the model tabs with Left, Right, Home, and End and read the corresponding explanation.
+4. Open the mobile menu with Enter, close it with Escape, then follow each section link. Inspect the hero, film controls, and essay cover at 320, 390, 700, 701, 768, 1024, and 1440 CSS pixels.
+5. Enable reduced motion, reload, then check for a static hero and a resting grasp. Exercise the manual film controls. Disable the preference and replay the hero.
+6. Follow the founder, essay, and contact links. The existing Nutation Research service handles contact submissions.
 
 ## Delivery
 

@@ -1,11 +1,9 @@
 import { useEffect } from 'react'
 import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
 import 'lenis/dist/lenis.css'
 
-gsap.registerPlugin(ScrollTrigger)
-export { gsap, ScrollTrigger }
+export { gsap }
 
 // Keep touch, keyboard, and history on the native document scroller.
 export function useSmoothNavigation() {
@@ -17,7 +15,6 @@ export function useSmoothNavigation() {
         smoothWheel: true,
         syncTouch: false,
       })
-      scroll.on('scroll', ScrollTrigger.update)
       const tick = (seconds) => scroll.raf(seconds * 1000)
       gsap.ticker.add(tick)
 

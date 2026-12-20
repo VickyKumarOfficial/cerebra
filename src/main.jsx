@@ -15,6 +15,7 @@ import '@fontsource/instrument-serif/latin-400.css'
 import '@fontsource/ibm-plex-mono/latin-400.css'
 import { labLinks, research } from './research'
 import GraspStudy from './GraspStudy'
+import Hero from './Hero'
 import { useSmoothNavigation } from './motion'
 import { useResearchNavigation } from './researchNavigation'
 import '@fontsource/instrument-serif/latin-400-italic.css'
@@ -254,25 +255,18 @@ function Research() {
 const stages = [
   {
     name: 'Perception',
-    title: 'What does the robot sense?',
-    copy: 'Vision, language, audio, touch, and body state give the model a shared picture of the scene.',
-    image: '/art/perception.webp',
-    caption: 'Five sensory signals converge into a shared representation.',
+    title: 'Where is the object?',
+    copy: 'Sight locates the sphere. Touch and the position of each joint tell the robot where its fingers are in relation to it.',
   },
   {
     name: 'Reasoning',
-    title: 'What might happen next?',
-    copy: 'The model connects an instruction with its physical context, reasoning about how the scene may change as the robot acts.',
-    image: '/art/reasoning.webp',
-    caption: 'A highlighted reasoning path connects possible physical states.',
+    title: 'Will the sphere slip?',
+    copy: 'A world model can predict how the sphere might move as the fingers close. Those predictions can guide the next movement.',
   },
   {
     name: 'Action',
-    title: 'How should the robot move?',
-    copy: 'Fast motor responses turn a decision into movement. The next observation tells the robot how that movement changed its world.',
-    image: '/art/action.webp',
-    caption:
-      'A motion trajectory passes through a sequence of physical states.',
+    title: 'How much grip is enough?',
+    copy: 'The fingers close and lift. As the load shifts, feedback can guide a change in grip before the object falls.',
   },
 ]
 
@@ -298,15 +292,17 @@ function Approach() {
       className="approach section"
       aria-labelledby="approach-title"
     >
-      <div className="wrap">
-        <div className="section-heading">
-          <h2 id="approach-title">From sensing to action.</h2>
-          <p>
-            One model brings the robot’s senses and movements into a continuous
-            loop.
+      <div className="wrap method-spread">
+        <div className="method-copy">
+          <p className="section-name">Approach</p>
+          <h2 id="approach-title">
+            From sensing <br />
+            to action.
+          </h2>
+          <p className="method-intro">
+            A single grasp brings perception, reasoning, and movement into the
+            same loop.
           </p>
-        </div>
-        <div className="instrument">
           <div
             role="tablist"
             aria-label="Parts of the model"
@@ -327,7 +323,7 @@ function Approach() {
                 onKeyDown={(e) => navigate(e, i)}
                 onClick={() => setIndex(i)}
               >
-                <span>0{i + 1}</span> {s.name}
+                {s.name}
               </button>
             ))}
           </div>
@@ -342,18 +338,9 @@ function Approach() {
               <h3>{stage.title}</h3>
               <p>{stage.copy}</p>
             </div>
-            <div className="stage-image">
-              <img
-                key={stage.image}
-                src={stage.image}
-                alt={stage.caption}
-                width="840"
-                height="510"
-                loading="lazy"
-              />
-            </div>
           </div>
         </div>
+        <GraspStudy />
       </div>
     </section>
   )
@@ -364,44 +351,61 @@ function Lab() {
     <section id="lab" className="lab section" aria-labelledby="lab-title">
       <div className="wrap lab-spread">
         <div className="lab-copy">
-          <h2 id="lab-title">
-            A lab for
-            <br />
-            <em>physical AI.</em>
-          </h2>
-          <p>
-            Based in San Francisco, we study how machines learn from physical
-            experience. Our long-term goal is to turn that understanding into
-            scientific discoveries.
+          <p className="section-name">The lab</p>
+          <h2 id="lab-title">Learning from the physical world.</h2>
+          <p className="lab-statement">
+            Cerebra Labs studies how machines learn through experience. In San
+            Francisco, our team is working toward AI that can design an
+            experiment and learn from the result.
           </p>
-          <a className="text-link" href={labLinks.profile}>
-            Company profile <ArrowUpRight size={16} />
+          <dl className="lab-directory">
+            <div>
+              <dt>Founder</dt>
+              <dd>
+                <a className="text-link" href={labLinks.founder}>
+                  Shiva Mudide <ArrowUpRight size={15} />
+                </a>
+              </dd>
+            </div>
+            <div>
+              <dt>Team backgrounds</dt>
+              <dd>Google, Caltech, Anthropic, MIT, and Broadcom</dd>
+            </div>
+          </dl>
+          <a className="lab-profile text-link" href={labLinks.profile}>
+            Company profile <ArrowUpRight size={15} />
           </a>
-          <div className="backgrounds">
-            <span className="field">Team backgrounds</span>
-            <p>Google, Caltech, Anthropic, MIT, and Broadcom.</p>
-          </div>
         </div>
-        <a className="essay-plate" href={labLinks.essay}>
-          <div className="essay-byline">
-            <span>Founder’s essay</span>
-            <span>December 2026</span>
+        <a
+          className="essay-plate"
+          href={labLinks.essay}
+          aria-label="Read Can Flailing Fish Learn to Leap? by Shiva Mudide"
+        >
+          <div className="publication-scene">
+            <div className="essay-volume">
+              <div className="volume-face">
+                <div className="volume-imprint">Cerebra Labs</div>
+                <h3>
+                  Can Flailing Fish
+                  <br />
+                  <em>Learn to Leap?</em>
+                </h3>
+                <img
+                  src="/art/leaping-fish.webp"
+                  alt=""
+                  width="880"
+                  height="500"
+                  loading="lazy"
+                />
+                <div className="volume-author">Shiva Mudide</div>
+              </div>
+            </div>
           </div>
-          <h3>
-            Can Flailing Fish
-            <br />
-            <em>Learn to Leap?</em>
-          </h3>
-          <img
-            src="/art/essay-print.webp"
-            alt=""
-            width="840"
-            height="510"
-            loading="lazy"
-          />
-          <div className="essay-bottom">
-            <span>Shiva Mudide</span>
+          <div className="essay-caption">
             <span>
+              Founder’s essay <time dateTime="2026-12-01">December 2026</time>
+            </span>
+            <span className="essay-action">
               Read the essay <ArrowUpRight size={16} />
             </span>
           </div>
@@ -529,7 +533,7 @@ function App() {
           </div>
         ) : (
           <>
-            <GraspStudy />
+            <Hero />
             <Research />
             <Approach />
             <Lab />

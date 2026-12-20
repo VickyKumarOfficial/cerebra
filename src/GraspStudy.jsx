@@ -1,5 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { ArrowDownRight, ArrowUpRight, Pause, Play } from 'lucide-react'
+import { Pause, Play } from 'lucide-react'
 import { gsap } from './motion'
 
 const poses = [
@@ -76,16 +76,7 @@ function MotionFrame({ sheet, frame }) {
 }
 
 export default function GraspStudy() {
-  const [openWithReach] = useState(
-    () =>
-      !location.hash &&
-      !history.state?.researchEntry &&
-      window.scrollY < 12 &&
-      !matchMedia('(prefers-reduced-motion: reduce)').matches,
-  )
-  const [frame, setFrame] = useState(
-    openWithReach ? poses[0].frame : poses[1].frame,
-  )
+  const [frame, setFrame] = useState(0)
   const [playing, setPlaying] = useState(false)
   const [sheetImage, setSheetImage] = useState(null)
   const resume = useRef(null)
@@ -107,10 +98,13 @@ export default function GraspStudy() {
     const preference = () => {
       reduced.current = media.matches
       stop()
-      if (media.matches) show(nearestPose(current.current).frame)
+      if (media.matches) {
+        show(nearestPose(current.current).frame)
+        resume.current = current.current
+      }
     }
     const visibility = () => {
-      if (document.hidden) {
+      if (document.hidden && manual.current) {
         resume.current = current.current
         stop()
       }
@@ -118,22 +112,29 @@ export default function GraspStudy() {
     reduced.current = media.matches
     media.addEventListener('change', preference)
     document.addEventListener('visibilitychange', visibility)
-    const sheet = new Image()
-    sheet.decoding = 'async'
-    sheet.fetchPriority = 'low'
-    sheet.onload = () => {
-      if (mounted) setSheetImage(sheet)
-    }
-    sheet.onerror = () => {
-      if (mounted && !manual.current) show(poses[1].frame)
-    }
-    sheet.src = atlas.src
-    for (const still of poses) {
-      const preload = new Image()
-      preload.src = still.image
-    }
+    // The film is below Research. Keep its atlas off the opening network path.
+    const preload = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        preload.disconnect()
+        const sheet = new Image()
+        sheet.decoding = 'async'
+        sheet.fetchPriority = 'low'
+        sheet.onload = () => {
+          if (mounted) setSheetImage(sheet)
+        }
+        sheet.src = atlas.src
+        for (const pose of poses) {
+          const still = new Image()
+          still.src = pose.image
+        }
+      },
+      { rootMargin: '400px' },
+    )
+    preload.observe(study.current)
     return () => {
       mounted = false
+      preload.disconnect()
       animation.current?.kill()
       media.removeEventListener('change', preference)
       document.removeEventListener('visibilitychange', visibility)
@@ -145,66 +146,59 @@ export default function GraspStudy() {
     setFrame(value)
   }
 
-  useLayoutEffect(() => {
-    const media = gsap.matchMedia(study.current)
-    media.add('(prefers-reduced-motion: no-preference)', () => {
-      gsap.from('.cover-copy h1 > *', {
-        y: 14,
-        opacity: 0.72,
-        stagger: 0.065,
-        duration: 0.7,
-        ease: 'power3.out',
-        clearProps: 'transform,opacity',
-      })
-    })
-    return () => media.revert()
-  }, [])
-
   useEffect(() => {
     if (!sheetImage) return
-    const media = gsap.matchMedia(study.current)
-    media.add('(prefers-reduced-motion: no-preference)', () => {
-      const dial = { frame: poses[1].frame }
-      let opening
-      if (
-        openWithReach &&
-        !manual.current &&
-        !document.hidden &&
-        window.scrollY < 12
-      ) {
-        const approach = { frame: poses[0].frame }
-        opening = gsap.to(approach, {
-          frame: poses[1].frame,
-          duration: 1.12,
-          ease: 'sine.inOut',
-          onUpdate: () => {
-            if (!manual.current && !document.hidden) show(approach.frame)
-          },
-        })
+    const media = matchMedia('(prefers-reduced-motion: reduce)')
+    let inView = false
+    let gesture
+    function update() {
+      if (manual.current || media.matches || current.current === atlas.last)
+        return
+      if (!inView || document.hidden) {
+        gesture?.pause()
+        setPlaying(false)
+        return
       }
-      gsap.to(dial, {
+      if (gesture) {
+        if (gesture.progress() < 1) {
+          gesture.resume()
+          setPlaying(true)
+        }
+        return
+      }
+      const dial = { frame: current.current }
+      setPlaying(true)
+      gesture = gsap.to(dial, {
         frame: atlas.last,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: study.current,
-          start: 'top top',
-          end: 'bottom 34%',
-          scrub: 0.3,
-        },
-        onUpdate: () => {
-          if (
-            manual.current ||
-            document.hidden ||
-            (opening && dial.frame === poses[1].frame && opening.progress() < 1)
-          )
-            return
-          opening?.kill()
-          show(dial.frame)
-        },
+        duration: 2.6,
+        ease: 'sine.inOut',
+        onUpdate: () => show(dial.frame),
+        onComplete: () => setPlaying(false),
       })
-    })
-    return () => media.revert()
-  }, [sheetImage, openWithReach])
+      animation.current = gesture
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.isIntersecting
+        update()
+      },
+      { threshold: 0.4 },
+    )
+    function preferenceChanged() {
+      gesture?.kill()
+      gesture = null
+      update()
+    }
+    observer.observe(study.current)
+    media.addEventListener('change', preferenceChanged)
+    document.addEventListener('visibilitychange', update)
+    return () => {
+      observer.disconnect()
+      media.removeEventListener('change', preferenceChanged)
+      document.removeEventListener('visibilitychange', update)
+      gesture?.kill()
+    }
+  }, [sheetImage])
 
   function move(from, to, duration, playback = false) {
     manual.current = true
@@ -230,6 +224,7 @@ export default function GraspStudy() {
 
   function play() {
     if (playing) {
+      manual.current = true
       resume.current = current.current
       stop()
       return
@@ -245,107 +240,80 @@ export default function GraspStudy() {
 
   const intermediate = sheetImage && frame !== pose.frame
   return (
-    <section ref={study} className="study" aria-labelledby="hero-title">
-      <div className="exposure">
-        <div className="stage-light" aria-hidden="true"></div>
-        <div className="hand-assembly">
-          <div
-            className="hand-negative"
-            role="img"
-            aria-label={pose.description}
-          >
-            <img
-              className="study-hand"
-              style={{ visibility: intermediate ? 'hidden' : 'visible' }}
-              src={pose.image}
-              alt=""
-              fetchPriority="high"
-            />
-            {intermediate && <MotionFrame sheet={sheetImage} frame={frame} />}
-          </div>
-        </div>
-        <div className="wrap cover-copy">
-          <h1 id="hero-title">
-            <span>Anatomy</span>
-            <em>of a grasp.</em>
-          </h1>
-          <p>
-            We build embodied AI that learns from sight, touch, and movement.
-          </p>
-          <a className="cover-link" href="#research">
-            Explore research <ArrowDownRight size={17} />
-          </a>
+    <figure ref={study} className="grasp-player" aria-labelledby="film-label">
+      <figcaption id="film-label">Shadow Dexterous Hand</figcaption>
+      <div className="film-gate">
+        <div className="film-negative" role="img" aria-label={pose.description}>
+          <img
+            className="study-hand"
+            style={{ visibility: intermediate ? 'hidden' : 'visible' }}
+            src={pose.image}
+            alt=""
+            width="1480"
+            height="1000"
+            loading="lazy"
+          />
+          {intermediate && <MotionFrame sheet={sheetImage} frame={frame} />}
         </div>
       </div>
-      <div className="study-desk">
-        <div className="wrap study-controls">
-          <div className="study-credit">
-            <span>Shadow Hand</span>
-            <a href="?research=robot-manipulation#grasp-viewer">
-              Inspect the model <ArrowUpRight size={12} />
-            </a>
+      <div className="film-console">
+        <div className="film-transport">
+          <button
+            type="button"
+            className="play-button"
+            onClick={play}
+            aria-label={playing ? 'Pause study' : 'Play study'}
+          >
+            {playing ? (
+              <Pause size={15} fill="currentColor" />
+            ) : (
+              <Play size={15} fill="currentColor" />
+            )}
+          </button>
+          <div className="film-track">
+            <label className="sr-only" htmlFor="study-frame">
+              Grasp sequence
+            </label>
+            <input
+              id="study-frame"
+              type="range"
+              min="0"
+              max={atlas.last}
+              step="1"
+              value={Math.round(frame)}
+              style={{ '--played': (frame / atlas.last) * 100 + '%' }}
+              aria-valuetext={
+                pose.name + ', frame ' + (Math.round(frame) + 1) + ' of 20'
+              }
+              onChange={(e) => {
+                manual.current = true
+                stop()
+                resume.current = Number(e.target.value)
+                show(resume.current)
+              }}
+            />
           </div>
-          <div className="pose-choices" role="group" aria-label="Grasp poses">
-            {poses.map((p, i) => (
-              <button
-                type="button"
-                key={p.frame}
-                aria-pressed={pose === p}
-                onClick={() => {
-                  resume.current = p.frame
-                  move(current.current, p.frame, 540)
-                }}
-              >
-                <span className="film-still">
-                  <img src={p.image} alt="" />
-                </span>
-                <span>
-                  <small>0{i + 1}</small>
-                  {p.name}
-                </span>
-              </button>
-            ))}
-          </div>
-          <div className="transport">
+          <span className="frame-counter" aria-hidden="true">
+            {String(Math.round(frame) + 1).padStart(2, '0')} <span>/ 20</span>
+          </span>
+        </div>
+        <div className="pose-choices" role="group" aria-label="Grasp poses">
+          {poses.map((p) => (
             <button
               type="button"
-              onClick={play}
-              aria-label={playing ? 'Pause study' : 'Play study'}
-              title={playing ? 'Pause study' : 'Play study'}
+              key={p.frame}
+              aria-pressed={pose === p}
+              onClick={() => {
+                resume.current = p.frame
+                move(current.current, p.frame, 540)
+              }}
             >
-              {playing ? (
-                <Pause size={15} fill="currentColor" />
-              ) : (
-                <Play size={15} fill="currentColor" />
-              )}
+              <img src={p.image} alt="" width="56" height="38" loading="lazy" />
+              {p.name}
             </button>
-            <div className="scrubber">
-              <label htmlFor="study-frame">Grasp sequence</label>
-              <input
-                id="study-frame"
-                type="range"
-                min="0"
-                max={atlas.last}
-                step="1"
-                value={Math.round(frame)}
-                aria-valuetext={
-                  pose.name +
-                  ', frame ' +
-                  (Math.round(frame) + 1) +
-                  ' of ' +
-                  (atlas.last + 1)
-                }
-                onChange={(e) => {
-                  manual.current = true
-                  stop()
-                  resume.current = Number(e.target.value)
-                  show(resume.current)
-                }}
-              />
-            </div>
-          </div>
+          ))}
         </div>
       </div>
-    </section>
+    </figure>
   )
 }
