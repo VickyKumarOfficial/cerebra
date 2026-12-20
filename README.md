@@ -60,7 +60,7 @@ Open the local production preview using the commands above.
 5. On a phone, open the menu with Enter and close it with Escape. Select a section and drag the full-width frame control. Repeat with reduced motion enabled.
 6. Follow the contact and founder essay links to confirm their destinations. The existing Nutation Research service handles contact submissions.
 
-The production build passed at 320, 390, 700, 701, 768, 1024, and 1440 CSS pixels. Checks covered the opening gesture, scroll grip, manual override, native range, pause and resume, section navigation, restored gallery focus, article refresh, and reduced motion. Automated axe scans of the homepage at 390 and 1440 pixels reported zero violations under the WCAG A and AA rules tested.
+The production build passed at 320, 390, 700, 701, 768, 1024, and 1440 CSS pixels. Checks covered the opening gesture, scroll grip, manual override, native range, pause and resume, section navigation, restored gallery focus, article refresh, and reduced motion. A mixed-input regression check confirmed that Back preserves the keyboard-selected research entry while the mouse remains over a different row. Phone checks used browser viewports. Automated axe scans of the homepage at 390 and 1440 pixels reported zero violations under the WCAG A and AA rules tested.
 
 ## Delivery
 

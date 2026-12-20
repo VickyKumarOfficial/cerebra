@@ -197,7 +197,16 @@ function Research() {
                   'index-entry' + (selected === item ? ' is-current' : '')
                 }
                 onFocus={() => setSelected(item)}
-                onPointerEnter={() => setSelected(item)}
+                onPointerMove={(event) => {
+                  // Restoring the index can place a different row under a stationary pointer.
+                  if (
+                    event.pointerType !== 'touch' &&
+                    (event.movementX || event.movementY)
+                  ) {
+                    setSelected(item)
+                  }
+                }}
+                onPointerDown={() => setSelected(item)}
               >
                 <img
                   className="entry-thumb"
