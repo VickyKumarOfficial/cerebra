@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { ArrowUpRight, Minus, Plus } from 'lucide-react'
+import { studySources } from './studyImages'
+import { ArrowDown, ArrowUpRight, Minus, Plus } from 'lucide-react'
 import { research } from './research'
 import { useMediaQuery, useVisibleElement } from './motion'
 
@@ -42,6 +43,8 @@ function ResearchFigure({ item, request = 0 }) {
         <img
           className="visible-plate"
           src={item.image}
+          srcSet={studySources(item.image, 840)}
+          sizes="(max-width: 700px) 90vw, min(740px, 44vw)"
           alt={item.filmCaption}
           loading="lazy"
           width="840"
@@ -217,6 +220,11 @@ export default function Research() {
                 </div>
               )
             })}
+            <a className="touch-link" href="#touch">
+              <img src="/art/small/marble-grip.webp" alt="" width="108" height="97" loading="lazy" />
+              How a robot feels a marble
+              <ArrowDown size={17} />
+            </a>
           </div>
           {!compact && (
             <ResearchFigure

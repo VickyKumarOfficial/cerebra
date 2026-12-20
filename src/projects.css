@@ -24,65 +24,6 @@
   color: var(--color-ink);
   transform: translateY(-1px);
 }
-.studio-tools,
-.materials,
-.materials button {
-  display: flex;
-  align-items: center;
-}
-.studio-tools {
-  justify-content: space-between;
-  padding: 20px 0 30px;
-  border-top: 1px solid #ece6d834;
-  color: #ece6d8;
-}
-.studio-tools .cover-inspect {
-  gap: 10px;
-}
-.materials {
-  gap: 16px;
-}
-.materials button {
-  min-height: 44px;
-  justify-content: center;
-  gap: 9px;
-  color: #d9d3c7;
-  font-size: 14px;
-  text-transform: capitalize;
-  padding: 0 5px;
-  transition: color 160ms;
-}
-.materials button:not(.replay)::before {
-  content: '';
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  border: 1px solid #b9b2a8;
-}
-.materials button[aria-pressed='true']::before {
-  background: var(--color-signal);
-  border-color: var(--color-signal);
-}
-.materials button:hover,
-.materials button[aria-pressed='true'] {
-  color: white;
-}
-.materials .replay {
-  width: 44px;
-  border-radius: 50%;
-  border: 1px solid #ece6d85e;
-}
-.replay svg {
-  transition: transform 300ms;
-}
-.replay:hover svg {
-  transform: rotate(-45deg);
-}
-@media (prefers-reduced-motion: reduce) {
-  .materials .replay {
-    display: none;
-  }
-}
 @media (prefers-reduced-motion: no-preference) {
   .project-page[data-enter] h1 {
     animation: appear 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -541,7 +482,7 @@
 }
 @media (max-width: 900px), (max-aspect-ratio: 1/1) {
   .exposure {
-    grid-template-rows: minmax(clamp(210px, 66vw, 480px), 1fr) auto auto;
+    grid-template-rows: minmax(clamp(210px, 66vw, 480px), 1fr) auto;
     align-items: center;
   }
   .hand-assembly {
@@ -560,7 +501,7 @@
   }
   .cover-copy {
     grid-row: 2;
-    padding: 24px 0 36px;
+    padding: 24px 0 clamp(44px, 8svh, 86px);
   }
   .cover-copy h1 {
     max-width: 100%;
@@ -577,10 +518,6 @@
   }
   .studio {
     align-self: stretch;
-  }
-  .studio-tools {
-    grid-row: 3;
-    padding: 13px 0 18px;
   }
 }
 @media (max-width: 700px) {
@@ -605,23 +542,6 @@
   }
   .cover-inspect {
     font-size: 14px;
-  }
-  .materials {
-    gap: 7px;
-  }
-  .materials button {
-    font-size: 13px;
-    gap: 6px;
-  }
-  .studio-tools .cover-inspect {
-    display: none;
-  }
-  .materials {
-    justify-content: space-between;
-    width: 100%;
-  }
-  .materials .replay {
-    margin-left: 6px;
   }
   .project-page,
   .questions,
@@ -699,9 +619,6 @@
 @media (max-width: 359px) {
   .cover-copy {
     padding-block: 16px 22px;
-  }
-  .studio-tools {
-    padding-block: 8px 12px;
   }
   .cover-copy .cover-actions {
     gap: 10px;

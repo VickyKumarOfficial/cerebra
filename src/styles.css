@@ -162,7 +162,7 @@ section[tabindex='-1']:focus-visible {
   isolation: isolate;
   overflow: hidden;
   min-height: 100svh;
-  grid-template-rows: 1fr auto;
+  grid-template-rows: 1fr;
   display: grid;
 }
 .studio {
@@ -172,9 +172,6 @@ section[tabindex='-1']:focus-visible {
   grid-template-rows: subgrid;
   align-items: center;
   pointer-events: none;
-}
-.studio-tools {
-  pointer-events: auto;
 }
 .exposure .stage-light {
   position: absolute;
@@ -249,7 +246,7 @@ section[tabindex='-1']:focus-visible {
 }
 .hand-assembly {
   position: absolute;
-  inset: var(--header-height) 0 70px 35%;
+  inset: var(--header-height) 0 0 35%;
   z-index: -1;
   pointer-events: none;
   overflow: hidden;
@@ -348,7 +345,7 @@ section[tabindex='-1']:focus-visible {
 .approach {
   display: grid;
   align-items: center;
-  min-height: 100svh;
+  min-height: min(82svh, 780px);
 }
 h2 {
   font-size: clamp(46px, 5vw, 83px);
@@ -391,9 +388,6 @@ h2 em {
 }
 .index-entry-group {
   border-top: 1px solid var(--color-line);
-}
-.index-entry-group:last-child {
-  border-bottom: 1px solid var(--color-line);
 }
 .index-row {
   display: flex;
@@ -645,27 +639,6 @@ h2 em {
 .study-film.is-visible {
   opacity: 1;
 }
-.grasp-player .pose-label {
-  display: grid;
-  grid-area: 1 / 1;
-  align-self: start;
-  justify-self: start;
-  z-index: 1;
-  margin: clamp(16px, 2.1vw, 34px);
-  font: 400 clamp(38px, 4.3vw, 74px)/0.96 var(--font-display);
-  letter-spacing: -0.04em;
-  color: #243029;
-}
-.grasp-player .pose-label span {
-  grid-area: 1 / 1;
-  opacity: 0;
-  visibility: hidden;
-}
-.grasp-player .pose-label span[aria-hidden='false'] {
-  opacity: 1;
-  visibility: visible;
-}
-
 .text-link {
   position: relative;
   display: inline-flex;
@@ -786,6 +759,9 @@ footer {
   align-items: center;
   margin-bottom: 36px;
 }
+.inspection .text-link {
+  margin-top: 18px;
+}
 .inspection > div {
   padding: clamp(20px, 4vw, 57px);
 }
@@ -793,26 +769,6 @@ footer {
   display: block;
   width: 100%;
   height: auto;
-}
-.view-switch {
-  display: inline-flex;
-  padding: 3px;
-  border: 1px solid #a6a399;
-  border-radius: 5px;
-  margin-top: 16px;
-  gap: 3px;
-}
-.view-switch button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 10px;
-  font-size: 12px;
-  border-radius: 3px;
-}
-.view-switch [aria-pressed='true'] {
-  background: var(--color-ink);
-  color: white;
 }
 .next-brief {
   display: flex;

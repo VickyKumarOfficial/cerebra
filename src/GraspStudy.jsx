@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { studySources } from './studyImages'
 
 const fps = 24
 const poses = [
@@ -125,23 +126,19 @@ export default function GraspStudy({ selection, studyRef, visible, reduced }) {
 
   const showingFilm = ready && !failed && !blocked && !reduced
   const pose = poses[showingFilm ? movement : (selection?.index ?? 0)]
+  const still = showingFilm ? poses[0].still : pose.still
   return (
     <figure
       ref={studyRef}
       className="grasp-player"
-      aria-labelledby="film-label"
+      aria-label={pose.name}
     >
-      <div className="pose-label" id="film-label">
-        {poses.map((label) => (
-          <span key={label.name} aria-hidden={label !== pose}>
-            {label.name}
-          </span>
-        ))}
-      </div>
       <div className="film-gate" role="img" aria-label={pose.description}>
         <img
           className="study-hand"
-          src={showingFilm ? poses[0].still : pose.still}
+          src={still}
+          srcSet={studySources(still, 864)}
+          sizes="(max-width: 700px) 90vw, min(740px, 45vw)"
           alt=""
           width="864"
           height="576"

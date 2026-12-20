@@ -1,5 +1,5 @@
-import React, { useLayoutEffect, useRef, useState } from 'react'
-import { ArrowDown, ArrowRight, ArrowUpRight, RotateCcw } from 'lucide-react'
+import React, { useLayoutEffect, useRef } from 'react'
+import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { gsap } from './motion'
 
 const base = '/art/study-contact'
@@ -12,9 +12,6 @@ const passes = [
 export default function Hero() {
   const art = useRef(null)
   const stage = useRef(null)
-  const [view, setView] = useState('solid')
-  const [selection, setSelection] = useState({ material: null })
-  const [failed, setFailed] = useState(false)
 
   useLayoutEffect(() => {
     const layer = stage.current
@@ -31,11 +28,6 @@ export default function Hero() {
 
   useLayoutEffect(() => {
     const plate = art.current
-    if (selection.material) {
-      plate.dataset.material = selection.material
-      setView(selection.material)
-      return
-    }
     plate.dataset.material = 'points'
     const layers = Array.from(plate.querySelectorAll('img'))
     const light = plate.querySelector('.scan-light')
@@ -52,14 +44,12 @@ export default function Hero() {
       sequence = null
       gsap.set(layers[2], { clearProps: 'transform' })
       plate.dataset.material = material
-      setView(material)
     }
 
     function begin() {
       if (!loaded || media.matches || document.hidden || !visible || started)
         return
       started = true
-      setView('points')
       gsap.set([layers[1], layers[2], light], { '--edge': '-22%' })
       const timeline = gsap.timeline({
         onStart: () => {
@@ -77,8 +67,6 @@ export default function Hero() {
             duration: pass.duration,
             ease: 'sine.inOut',
             immediateRender: false,
-            onComplete: () =>
-              setView(pass.layer === '.solid-hand' ? 'solid' : 'infill'),
           },
           pass.at,
         )
@@ -120,7 +108,6 @@ export default function Hero() {
       (results) => {
         if (disposed) return
         if (results.some((result) => result.status === 'rejected')) {
-          setFailed(true)
           if (layers[2].naturalWidth) fallback = 'solid'
           else if (layers[1].naturalWidth) fallback = 'infill'
           else fallback = 'points-only'
@@ -141,7 +128,7 @@ export default function Hero() {
       media.removeEventListener('change', preference)
       document.removeEventListener('visibilitychange', visibility)
     }
-  }, [selection])
+  }, [])
 
   return (
     <section
@@ -218,33 +205,6 @@ export default function Hero() {
               Compare plans <ArrowUpRight size={16} />
             </a>
           </div>
-        </div>
-        <div className="studio-tools">
-          <a className="cover-inspect" href="#research">
-            <ArrowDown size={16} /> Research
-          </a>
-          {!failed && (
-            <div role="group" className="materials" aria-label="Hand rendering">
-              {['points', 'infill', 'solid'].map((material) => (
-                <button
-                  key={material}
-                  type="button"
-                  aria-pressed={view === material}
-                  onClick={() => setSelection({ material })}
-                >
-                  {material}
-                </button>
-              ))}
-              <button
-                type="button"
-                className="replay"
-                aria-label="Replay hand animation"
-                onClick={() => setSelection({ material: null })}
-              >
-                <RotateCcw size={15} />
-              </button>
-            </div>
-          )}
         </div>
       </div>
     </section>

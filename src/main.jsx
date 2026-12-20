@@ -5,8 +5,6 @@ import {
   ArrowLeft,
   ArrowUp,
   ArrowUpRight,
-  Box,
-  Grip,
   Menu,
   X,
 } from 'lucide-react'
@@ -16,6 +14,7 @@ import '@fontsource/ibm-plex-mono/latin-400.css'
 import { research } from './research'
 import GraspStudy from './GraspStudy'
 import Hero from './Hero'
+import TouchStudy from './TouchStudy'
 import Research from './ResearchIndex'
 import { useSmoothNavigation, useVisibleElement, useMediaQuery } from './motion'
 import { useResearchNavigation } from './researchNavigation'
@@ -118,7 +117,6 @@ function Header({ researchOpen }) {
 }
 
 function GraspViewer() {
-  const [cloud, setCloud] = useState(true)
   return (
     <section
       id="grasp-viewer"
@@ -126,44 +124,22 @@ function GraspViewer() {
       aria-labelledby="inspection-title"
     >
       <div>
-        <h2 id="inspection-title">Inspect the hand.</h2>
+        <h2 id="inspection-title">A grip from both sides.</h2>
         <p>
-          Compare the solid geometry of the Shadow Dexterous Hand with points
-          sampled from the same surface.
+          The thumb meets the sphere opposite the fingers. If the sphere
+          shifts toward a fingertip, the hand can change the angle of the
+          thumb to keep the sphere seated in the palm.
         </p>
-        <div
-          className="view-switch"
-          role="group"
-          aria-label="Grasp study rendering"
-        >
-          <button
-            type="button"
-            onClick={() => setCloud(false)}
-            aria-pressed={!cloud}
-          >
-            <Box size={14} />
-            Solid
-          </button>
-          <button
-            type="button"
-            onClick={() => setCloud(true)}
-            aria-pressed={cloud}
-          >
-            <Grip size={14} />
-            Points
-          </button>
-        </div>
+        <a className="text-link" href="/#touch">
+          Explore touch sensing <ArrowRight size={16} />
+        </a>
       </div>
       <img
         className="grasp"
         width="1320"
         height="1140"
-        src={cloud ? '/art/grasp-cloud.webp' : '/art/grasp-solid.webp'}
-        alt={
-          cloud
-            ? 'Point cloud of the robotic hand holding a sphere.'
-            : 'Solid view of the same robotic hand and sphere.'
-        }
+        src="/art/grasp-solid.webp"
+        alt="The Shadow Dexterous Hand holding a sphere between its thumb and fingers."
       />
     </section>
   )
@@ -463,6 +439,7 @@ function App() {
             <Hero />
             <Research />
             <Approach />
+            <TouchStudy />
           </>
         )}
       </main>

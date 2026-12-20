@@ -87,6 +87,8 @@ export function useSmoothNavigation() {
         if (!target.hasAttribute('tabindex'))
           target.setAttribute('tabindex', '-1')
         target.focus({ preventScroll: true })
+        // A native scroll can move the viewport before Lenis gets the event.
+        scroll.resize()
         scroll.scrollTo(target, {
           duration: 0.72,
           easing: (t) => 1 - Math.pow(1 - t, 3),

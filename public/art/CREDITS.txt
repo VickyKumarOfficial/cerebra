@@ -1,3 +1,15 @@
+How a robot feels a marble
+
+marble-grip.webp and optical-tip.webp are conceptual ink illustrations
+created with Hostinger AI and edited for this site. The brief pairs a
+mechanical gripper and an orange marble with an exploded optical fingertip.
+These are illustrations of the sensing principle. Actual devices differ.
+
+Marble experiment and fingertip camera
+Lambeta et al., DIGIT (2020), https://arxiv.org/abs/2005.14679
+Optical measurement of surface deformation
+Yuan, Dong and Adelson, GelSight (2017), https://doi.org/10.3390/s17122762
+
 Cerebra Labs hero artwork
 
 grasp-solid.webp and grasp-cloud.webp depict the right-handed Shadow Dexterous
