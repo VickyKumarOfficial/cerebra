@@ -21,51 +21,40 @@ const poses = [
     description: 'The robotic hand holds the sphere between its fingers.',
   },
 ]
-const atlas = { src: '/art/study-motion.webp', columns: 10, rows: 6 }
-const lastFrame = poses[2].frame
-const cycleLength = lastFrame + 14
+const reels = [
+  { src: '/art/study-motion.webp', columns: 10, rows: 6, start: 0 },
+  { src: '/art/study-release.webp', columns: 8, rows: 5, start: 58 },
+]
+const cycleLength = 96
+const fps = 25
 
 function movementAt(frame) {
-  if (frame < 14 || frame >= lastFrame + 7) return 0
+  if (frame < 14 || frame >= 70) return 0
   if (frame < 42) return 1
   return 2
 }
 
-function MotionFrame({ sheet, frame }) {
+function MotionFrame({ sheet, reel, frame }) {
   const surface = useRef(null)
-  const width = sheet.naturalWidth / atlas.columns
-  const height = sheet.naturalHeight / atlas.rows
+  const width = sheet.width / reel.columns
+  const height = sheet.height / reel.rows
   useLayoutEffect(() => {
     const context = surface.current.getContext('2d')
     if (!context) return
     context.clearRect(0, 0, width, height)
-    function drawTile(index) {
-      context.drawImage(
-        sheet,
-        (index % atlas.columns) * width,
-        Math.floor(index / atlas.columns) * height,
-        width,
-        height,
-        0,
-        0,
-        width,
-        height,
-      )
-    }
-    if (frame <= lastFrame) {
-      drawTile(frame)
-      return
-    }
-    // Dissolve from Hold into the next Reach at the end of the film.
-    const blend = (frame - lastFrame) / (cycleLength - lastFrame)
-    context.save()
-    context.globalAlpha = 1 - blend
-    drawTile(lastFrame)
-    context.globalCompositeOperation = 'lighter'
-    context.globalAlpha = blend
-    drawTile(0)
-    context.restore()
-  }, [sheet, frame, width, height])
+    const tile = frame - reel.start
+    context.drawImage(
+      sheet,
+      (tile % reel.columns) * width,
+      Math.floor(tile / reel.columns) * height,
+      width,
+      height,
+      0,
+      0,
+      width,
+      height,
+    )
+  }, [sheet, reel, frame, width, height])
   return (
     <canvas
       ref={surface}
@@ -80,25 +69,31 @@ function MotionFrame({ sheet, frame }) {
 export default function GraspStudy({ selection, studyRef, visible, reduced }) {
   const [frame, setFrame] = useState(0)
   const pose = poses[movementAt(frame)]
-  const [sheet, setSheet] = useState(null)
+  const [sheets, setSheets] = useState(null)
   const dial = useRef({ frame: 0 })
   const filmTime = useRef(0)
 
   useEffect(() => {
-    if (reduced || sheet) return
+    if (reduced || sheets) return
     let mounted = true
     const preload = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return
         preload.disconnect()
-        const image = new Image()
-        image.decoding = 'async'
-        image.fetchPriority = 'low'
-        image.src = atlas.src
-        image
-          .decode()
-          .then(() => {
-            if (mounted) setSheet(image)
+        const loading = reels.map(async (reel) => {
+          const image = new Image()
+          image.decoding = 'async'
+          image.src = reel.src
+          await image.decode()
+          // Prepare the decoded pixels before the first trip around the loop.
+          return window.createImageBitmap
+            ? createImageBitmap(image).catch(() => image)
+            : image
+        })
+        Promise.all(loading)
+          .then((images) => {
+            if (mounted) setSheets(images)
+            else images.forEach((image) => image.close?.())
           })
           .catch(() => {
             // The registered full-size still for each tab also works without the atlas.
@@ -111,24 +106,27 @@ export default function GraspStudy({ selection, studyRef, visible, reduced }) {
       mounted = false
       preload.disconnect()
     }
-  }, [reduced, sheet, studyRef])
+  }, [reduced, sheets, studyRef])
+
+  useEffect(() => () => sheets?.forEach((image) => image.close?.()), [sheets])
 
   useLayoutEffect(() => {
     const value = dial.current
     const draw = () => setFrame(Math.round(value.frame) % cycleLength)
     if (!selection) {
-      if (!visible || reduced) return
-      const film = gsap.timeline({
-        paused: true,
-        repeat: -1,
-        defaults: { ease: 'sine.inOut' },
-        onUpdate: draw,
-      })
-      film
-        .set(value, { frame: 0 }, 0)
-        .to(value, { frame: poses[1].frame, duration: 1.55 }, 0.22)
-        .to(value, { frame: lastFrame, duration: 1.6 }, 2.05)
-        .to(value, { frame: cycleLength, duration: 0.5 }, 4.3)
+      if (!visible || reduced || !sheets) return
+      const film = gsap.fromTo(
+        value,
+        { frame: 0 },
+        {
+          frame: cycleLength,
+          duration: cycleLength / fps,
+          ease: 'none',
+          paused: true,
+          repeat: -1,
+          onUpdate: draw,
+        },
+      )
       film.play(filmTime.current)
       return () => {
         filmTime.current = film.time()
@@ -139,19 +137,12 @@ export default function GraspStudy({ selection, studyRef, visible, reduced }) {
     const target = poses[selection.index].frame
     const current = value.frame % cycleLength
     const displayed = Math.round(current) % cycleLength
-    if (reduced || !visible || !sheet) {
+    if (reduced || !visible || !sheets) {
       value.frame = target
       draw()
       return
     }
-    if (movementAt(displayed) === selection.index) {
-      // Keep the current movement still. A mid-dissolve holds its clean key pose.
-      if (displayed > lastFrame) {
-        value.frame = target
-        draw()
-      }
-      return
-    }
+    if (movementAt(displayed) === selection.index) return
     const distance = (target - current + cycleLength) % cycleLength
     const tween = gsap.to(value, {
       frame: value.frame + distance,
@@ -160,9 +151,11 @@ export default function GraspStudy({ selection, studyRef, visible, reduced }) {
       onUpdate: draw,
     })
     return () => tween.kill()
-  }, [selection, reduced, visible, sheet])
+  }, [selection, reduced, visible, sheets])
 
-  const moving = sheet && !reduced && visible && frame !== pose.frame
+  const reelIndex = frame < reels[1].start ? 0 : 1
+  const heldOnStill = selection && poses[selection.index].frame === frame
+  const moving = sheets && !reduced && visible && !heldOnStill
   return (
     <figure
       ref={studyRef}
@@ -187,7 +180,13 @@ export default function GraspStudy({ selection, studyRef, visible, reduced }) {
             height="1000"
             loading="lazy"
           />
-          {moving && <MotionFrame sheet={sheet} frame={frame} />}
+          {moving && (
+            <MotionFrame
+              sheet={sheets[reelIndex]}
+              reel={reels[reelIndex]}
+              frame={frame}
+            />
+          )}
         </div>
       </div>
     </figure>

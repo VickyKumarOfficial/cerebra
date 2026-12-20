@@ -29,6 +29,11 @@ to right, starting with the top row. The last two tiles are empty. Reach
 is frame 0, Contact is frame 27, and Hold is frame 57. The sphere lifts
 with the hand after the thumb closes.
 
+study-release.webp continues the same shot with 38 newly posed exposures.
+The hand lowers the sphere, releases its grip, and withdraws in an arc.
+The tiles are 600 by 405 pixels in rows of eight. Together the two sheets
+form a forward loop of 96 exposures.
+
 Upstream license
 
 
