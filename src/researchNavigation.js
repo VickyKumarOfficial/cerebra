@@ -2,20 +2,21 @@ import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { research } from './research'
 
-function readSlug(url) {
-  return url.searchParams.get('research')
+function readSlug(pathname) {
+  return pathname.match(/^\/research\/([^/]+)/)?.[1] || null
 }
 
 // Regular links still work on refresh, in a new tab, and without transition support.
-export function useResearchNavigation() {
-  const [slug, setSlug] = useState(() => readSlug(new URL(location.href)))
+export function useResearchNavigation(path) {
+  const [slug, setSlug] = useState(() => readSlug(path))
   const route = useRef(slug)
   useEffect(() => {
+    if (path !== '/' && !path.startsWith('/research/')) return
     let pending
     let revision = 0
 
     function render(url, restore) {
-      const nextSlug = readSlug(url)
+      const nextSlug = readSlug(url.pathname)
       route.current = nextSlug
       const request = ++revision
       pending?.skipTransition()
@@ -80,9 +81,9 @@ export function useResearchNavigation() {
       const link = event.target.closest?.('a[href]')
       if (!link || link.target || link.hasAttribute('download')) return
       const url = new URL(link.href)
-      if (url.origin !== location.origin || url.pathname !== location.pathname)
+      if (url.origin !== location.origin || (url.pathname !== '/' && !url.pathname.startsWith('/research/')))
         return
-      const next = readSlug(url)
+      const next = readSlug(url.pathname)
       if (
         next === route.current ||
         (next && !research.some((item) => item.slug === next))
@@ -101,7 +102,7 @@ export function useResearchNavigation() {
     }
     function back() {
       const url = new URL(location.href)
-      if (readSlug(url) !== route.current) render(url, true)
+      if (readSlug(url.pathname) !== route.current) render(url, true)
     }
     document.addEventListener('click', follow)
     window.addEventListener('popstate', back)
@@ -111,6 +112,6 @@ export function useResearchNavigation() {
       document.removeEventListener('click', follow)
       window.removeEventListener('popstate', back)
     }
-  }, [])
+  }, [path])
   return slug
 }

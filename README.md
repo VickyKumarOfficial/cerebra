@@ -30,11 +30,25 @@ npm run build
 npm run preview
 ```
 
-Vite prints the local URL. The build writes the home page and real directory indexes for `/solutions/`, `/pricing/`, `/about/` and `/contact/` under `dist/`. Serve from the domain root.
+Vite prints the local URL. The production build generates complete HTML under `dist/` for the homepage, product pages, research pages and journal. Serve from the domain root.
+
+## Journal and search
+
+The journal at `/blog/` uses `src/Journal.jsx` and `src/journal.css`. To add an article, put its entry first in `src/posts.js`. Use a stable lowercase slug, a real publication date, a title and description specific to that article, an illustration with alt text, a matching research slug, sections and primary sources. An optional `share` image is a 1200 × 630 JPEG. List meaningful revisions with `updated`. Publish only finished entries. Every entry goes live with the build. The homepage highlights the first three articles. The pick success example is illustrative and the CSV at `public/pick-trial-log.csv` is an empty log template.
+
+The production build uses Vite and React to render all routes before deployment. The route list, preferred www address, social metadata, breadcrumbs and structured data live in `src/seo.js`. The generator in `scripts/prerender.mjs` writes the HTML, sitemap, crawler instructions and journal feed. Duplicate routes, repeated descriptions or titles, and missing article images fail the build. No runtime server is required.
+
+After building, run the checks below with Python 3. The first checks local output. Run the last two after publication. They parse the XML and HTML, follow internal links and anchors, check canonical and social tags, and compare the article list against the feed. Indexing and search position are separate from these checks.
+
+```sh
+python3 scripts/check_seo.py
+python3 scripts/check_seo.py https://www.cerebralabs.dev
+python3 scripts/check_seo.py https://cerebralabs.dev
+```
 
 ## Implementation and verification
 
-The homepage, Approach tabs, and research articles are in `src/main.jsx`. The research gallery is in `src/ResearchIndex.jsx`. The shareable `?research=` URLs work directly on a static host. `src/researchNavigation.js` carries the selected plate between views and restores the selected entry on Back. Research copy lives in `src/research.js`.
+The homepage, Approach tabs and research articles are in `src/App.jsx`. The entry in `src/main.jsx` hydrates the production HTML and handles older links. The research gallery is in `src/ResearchIndex.jsx`. Use `/research/<slug>/` for sharing. JavaScript forwards old `/?research=<slug>` links and preserves fragments. `src/researchNavigation.js` carries the selected plate between views and restores the selected entry on Back. Research copy lives in `src/research.js`.
 
 The illustrated edition uses black ink, warm paper, vermilion details, DM Sans and Instrument Serif throughout the site. Shared styles live in `src/styles.css`. The hero in `src/Hero.jsx` fades from monochrome into color, with a subtle cursor light. Reduced motion uses the finished plate immediately. The new cover and social preview, illustrations for all three topics, plan artwork, About and brief form are in `public/art/ink/`. The artwork sources and CAD attribution are documented in `public/art/CREDITS.txt`. Font licenses are in `public/THIRD-PARTY-NOTICES.txt`.
 
@@ -98,8 +112,10 @@ Open the local production preview using the commands above.
 2. Hover and focus each research entry. Watch the two views merge and the cup lift, the gripper move the displaced cube, and the detector pattern appear before the crystal’s internal structure. Check that each picture is free of text and playback controls. On a phone, expand each thumbnail, open the article, and use Back. Check the restored row, focus and expanded illustration.
 3. Navigate to Approach and watch a full loop without touching the tabs. Check the grounded sphere, slower reach, closer view at contact, full-hand grip, palm-up turn, set-down, and release. Check that tab changes every 3.5 seconds leave the film running. During Reach, click Action. Wait for the palm-up pose. Click Reasoning and check that the hand sets the sphere down before reaching Contact on the next grasp. Reselect Reasoning and check that Contact holds. Exercise Left, Right, Home, and End and check focus, underline alignment and the change in pose. Check that the film has no text overlays.
 4. Enable reduced motion and reload. Check the illustrated hero, research posters, and manually selected grasp stills. The film files should stay off the network path.
-5. Check mobile navigation, footer section links and article refresh. On the homepage and each article, verify that navigation stays on the current origin except for the two cited papers. Inspect the homepage at 320, 390, 700, 768, 901, 1024, and 1440 CSS pixels.
+5. Check mobile navigation, footer section links and article refresh. On the homepage and each article, verify that navigation stays on the current origin except for the cited papers. Inspect the homepage at 320, 390, 700, 768, 901, 1024, and 1440 CSS pixels.
 6. Click the illustrated marble link immediately after scrolling the research index into view. Check the destination and both images. Drag the slider, then use Home, End and the arrow keys. Confirm that a deeper indentation widens the highlighted arc.
+
+7. Open Journal from the header. Verify the dated articles, primary sources and next links. Change the calculator to 200 jobs, 84 first-try successes and 12 recoveries. Expect 42% and 48%. Confirm that impossible totals show a validation message. Download the CSV, then check that the article text is readable with JavaScript off.
 
 Browser checks cover the production build at seven viewport widths, animated research selections, restored focus and phone expansion on Back, independent hand playback, 3.5-second tab rotation, manual pose selection, reduced motion, and the absence of transport controls. Phone checks use browser viewports.
 

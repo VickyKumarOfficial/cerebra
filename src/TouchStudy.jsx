@@ -4,7 +4,7 @@ import './touch.css'
 
 // Cross-section of a circular marble in a compliant pad. The highlighted
 // arc is the portion below the resting surface, not measured sensor data.
-function ContactDiagram() {
+export function ContactDiagram() {
   const [press, setPress] = useState(55)
   const depth = 28 * press / 100
   const radius = 55

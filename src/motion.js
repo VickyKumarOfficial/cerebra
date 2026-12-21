@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import gsap from 'gsap'
 import Lenis from 'lenis'
 import 'lenis/dist/lenis.css'
@@ -6,18 +6,17 @@ import 'lenis/dist/lenis.css'
 export { gsap }
 
 export function useMediaQuery(query) {
-  const [matches, setMatches] = useState(() => matchMedia(query).matches)
-  useEffect(() => {
-    const media = matchMedia(query)
-    const update = () => setMatches(media.matches)
-    update()
-    media.addEventListener('change', update)
-    return () => media.removeEventListener('change', update)
-  }, [query])
-  return matches
+  return useSyncExternalStore(
+    (notify) => {
+      const media = matchMedia(query)
+      media.addEventListener('change', notify)
+      return () => media.removeEventListener('change', notify)
+    },
+    () => matchMedia(query).matches,
+    () => false,
+  )
 }
 
-// Playback and timed text share the same viewport and document-visibility rules.
 export function useVisibleElement(ref) {
   const [visible, setVisible] = useState(false)
   useEffect(() => {

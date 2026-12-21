@@ -1,7 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { studySources } from './studyImages'
 import { ArrowDown, ArrowUpRight, Minus, Plus } from 'lucide-react'
 import { research } from './research'
+import { researchPath } from './seo'
 import { useMediaQuery, useVisibleElement } from './motion'
 
 function ResearchFigure({ item, request = 0 }) {
@@ -36,7 +37,7 @@ function ResearchFigure({ item, request = 0 }) {
       <a
         ref={plate}
         className="index-plate"
-        href={'?research=' + item.slug}
+        href={researchPath(item)}
         aria-label={'Read ' + item.title}
         style={{ viewTransitionName: 'plate-' + item.slug }}
       >
@@ -73,14 +74,15 @@ function ResearchFigure({ item, request = 0 }) {
 
 export default function Research() {
   const compact = useMediaQuery('(max-width: 700px)')
-  const [selected, setSelected] = useState(
-    () =>
-      research.find((item) => item.slug === history.state?.researchEntry) ||
-      research[0],
-  )
-  const [expanded, setExpanded] = useState(
-    () => history.state?.researchPreview === undefined ? research[0].slug : history.state.researchPreview,
-  )
+  const [selected, setSelected] = useState(research[0])
+  const [expanded, setExpanded] = useState(research[0].slug)
+  // History can differ from the HTML served on a reload. Restore after hydration.
+  useLayoutEffect(() => {
+    const state = history.state
+    const entry = research.find((item) => item.slug === state?.researchEntry)
+    if (entry) setSelected(entry)
+    if (state?.researchPreview !== undefined) setExpanded(state.researchPreview)
+  }, [])
   const [request, setRequest] = useState(0)
   const [description, setDescription] = useState(null)
   const pointed = useRef(null)
@@ -172,7 +174,7 @@ export default function Research() {
                     </button>
                     <a
                       id={'entry-' + item.slug}
-                      href={'?research=' + item.slug}
+                      href={researchPath(item)}
                       aria-labelledby={'title-' + item.slug}
                       aria-describedby={'description-' + item.slug}
                       className={

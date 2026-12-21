@@ -1,6 +1,7 @@
 export const research = [
   {
     slug: 'unified-world-models',
+    summary: 'How can a robot connect words with sight and touch? Explore how world models represent a changing scene and guide the next action.',
     title: 'Unified world models',
     field: 'Model architecture',
     image: '/art/ink/world-models.webp',
@@ -22,6 +23,7 @@ export const research = [
   },
   {
     slug: 'robot-manipulation',
+    summary: 'Explore how robots adapt a grasp when an object moves, how contact changes a pick and which tests reveal whether a learned action transfers.',
     title: 'Robot manipulation',
     field: 'Sensorimotor learning',
     image: '/art/ink/manipulation.webp',
@@ -44,13 +46,14 @@ export const research = [
   },
   {
     slug: 'scientific-discovery',
+    summary: 'Explore how a robot might choose an experiment, use X-ray diffraction to reason about crystal structure and revise its predictions.',
     title: 'Scientific discovery',
     field: 'Physical reasoning',
     image: '/art/ink/discovery.webp',
     film: '/art/ink/discovery.mp4',
     filmCaption:
       'A crystal scatters X-rays into a pattern that helps reveal how its atoms are arranged.',
-    alt: 'A beam strikes a crystal. Scattered rays reach a detector, leaving a pattern of dots on a detector.',
+    alt: 'A beam strikes a crystal. Scattered rays leave a pattern of dots on a detector.',
     description:
       'Investigating how embodied models reason about physical phenomena.',
     question:

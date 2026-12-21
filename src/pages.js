@@ -1,22 +1,26 @@
 export const pages = {
+  '': {
+    title: 'Physical AI & Robot Manipulation Research',
+    description: 'Cerebra Labs studies how robots see, feel and handle objects. Explore robot manipulation, world models and project plans for testing tasks on your hardware.',
+  },
   solutions: {
-    title: 'Robotics solutions',
-    description:
-      'See how to evaluate grasping, sensor integration and physical reasoning in a robotics project with Cerebra Labs.',
+    title: 'Robotic Grasping & Sensor Integration',
+    description: 'Explore how to test robot pick-and-place tasks, combine camera and tactile signals, and evaluate physical reasoning with Cerebra Labs.',
   },
   pricing: {
-    title: 'Pricing and plans',
-    description:
-      'Compare a pilot, an integration project and a research partnership. See what goes into a quote for your robotics team.',
+    title: 'Robotics Project Plans & Pricing',
+    description: 'Compare a robotics pilot, an integration project and a research partnership. See the deliverables and what goes into a quote for your team.',
   },
   about: {
-    title: 'About the lab',
-    description:
-      'Learn how Cerebra Labs studies the connections between what a robot senses, how it predicts movement and the actions it takes.',
+    title: 'About Our Physical AI Research Lab',
+    description: 'Learn how Cerebra Labs studies the connections between what a robot senses, how it predicts movement and the actions it takes.',
   },
   contact: {
-    title: 'Plan a project',
-    description:
-      'Choose a plan and prepare a robotics project brief with your task, hardware and success criteria.',
+    title: 'Plan a Robotics Project',
+    description: 'Choose a plan and prepare a robotics project brief with your task, hardware and success criteria.',
+  },
+  blog: {
+    title: 'Robotics Journal and Physical AI Guides',
+    description: 'Practical guides to robot grasping, tactile sensors, world models and sim-to-real transfer. Try a pick success calculator and download a trial log.',
   },
 }

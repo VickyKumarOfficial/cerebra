@@ -1,6 +1,8 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { ArrowRight, ArrowUpRight, Download } from 'lucide-react'
 import { research } from './research'
+import { researchPath } from './seo'
+import { posts, postPath } from './posts'
 
 const inbox = import.meta.env.VITE_CONTACT_EMAIL
 
@@ -148,6 +150,7 @@ export function Solutions() {
   const [active, setActive] = useState(applications[0])
   const study = research.find((item) => item.slug === active.study)
   const plan = plans.find((item) => item.id === active.plan)
+  const guide = posts.find((post) => post.study === active.study)
   return (
     <section className="project-page" data-enter="">
       <div className="wrap">
@@ -180,13 +183,14 @@ export function Solutions() {
           </div>
           <article className="task" id="task" aria-live="polite">
             <a
-              href={'/?research=' + active.study}
+              href={researchPath(study)}
               aria-label={'Read ' + study.title}
               className="task-art"
             >
               <img key={study.slug} src={study.image} width="1200" height="729" alt={study.alt} />
             </a>
             <p>{active.detail}</p>
+            {guide && <a className="text-link" href={postPath(guide)}>{guide.title} <ArrowUpRight size={16} /></a>}
             <dl>
               <dt>What to measure</dt>
               <dd>{active.outcome}</dd>
@@ -195,7 +199,7 @@ export function Solutions() {
               <a href={'/pricing/#' + plan.id} className="cover-link">
                 See {plan.name.toLowerCase()} pricing <ArrowRight size={16} />
               </a>
-              <a href={'/?research=' + active.study} className="text-link">
+              <a href={researchPath(study)} className="text-link">
                 Read the research <ArrowUpRight size={16} />
               </a>
             </div>
@@ -286,7 +290,7 @@ export function About() {
             </a>
             <a
               className="text-link"
-              href="/?research=robot-manipulation#grasp-viewer"
+              href="/research/robot-manipulation/#grasp-viewer"
             >
               Inspect the hand <ArrowUpRight size={16} />
             </a>
@@ -305,8 +309,13 @@ export function About() {
 }
 
 export function Contact() {
-  const requested = new URLSearchParams(location.search).get('plan')
-  const [plan, setPlan] = useState(plans.find((item) => item.id === requested))
+  const [plan, setPlan] = useState()
+  const [ready, setReady] = useState(false)
+  useEffect(() => {
+    const requested = new URLSearchParams(location.search).get('plan')
+    setPlan(plans.find((item) => item.id === requested))
+    setReady(true)
+  }, [])
   const [message, setMessage] = useState('')
   const [status, setStatus] = useState('')
   const subject = plan ? plan.name + ' quote request' : 'Project inquiry'
@@ -391,8 +400,8 @@ export function Contact() {
           </select>
           <label htmlFor="task">Project brief</label>
           <textarea
+            disabled={!ready}
             id="task"
-            name="task"
             rows={6}
             required
             maxLength={800}
@@ -408,7 +417,7 @@ export function Contact() {
               : 'Your brief stays on this device. Download a copy to share with your team.'}
           </p>
           <div className="cover-actions">
-            <button className="cover-link" type="submit">
+            <button className="cover-link" type="submit" disabled={!ready}>
               {inbox ? (
                 <>
                   Open email draft <ArrowUpRight size={17} />

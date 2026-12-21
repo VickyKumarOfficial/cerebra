@@ -1,0 +1,1 @@
+job_id,attempt_number,object_id,starting_pose,configuration,started_at_utc,ended_at_utc,part_lifted,part_seated,within_cycle_budget,operator_intervention,success,failure_stage,notes
