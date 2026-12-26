@@ -9,7 +9,7 @@ export const pages = {
   },
   pricing: {
     title: 'Robotics Project Plans & Pricing',
-    description: 'Compare a robotics pilot, an integration project and a research partnership. See the deliverables and what goes into a quote for your team.',
+    description: 'Compare a robotics pilot, an integration project, a research partnership and an enterprise program. See the deliverables and what goes into a quote.',
   },
   about: {
     title: 'About Our Physical AI Research Lab',

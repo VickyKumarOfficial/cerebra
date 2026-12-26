@@ -63,6 +63,12 @@ The hand lowers the sphere, releases its grip, and withdraws in an arc.
 The tiles are 600 by 405 pixels in rows of eight. Together the two sheets
 form a forward loop of 96 exposures.
 
+Engraved scenes
+
+ink/catch.webp, ink/catch-tall.webp, ink/fleet.webp and ink/fleet-tall.webp are
+stills of the original scenes drawn by src/catch/. The arm, tray and ball are
+modeled in src/catch/model.js without third-party geometry.
+
 Tabletop grasp
 
 grasp-cycle.mp4, grasp-reach.webp, grasp-contact.webp and grasp-action.webp

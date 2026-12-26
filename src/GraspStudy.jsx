@@ -138,7 +138,7 @@ export default function GraspStudy({ selection, studyRef, visible, reduced }) {
           className="study-hand"
           src={still}
           srcSet={studySources(still, 864)}
-          sizes="(max-width: 700px) 90vw, min(740px, 45vw)"
+          sizes="(max-width: 700px) 95vw, min(1000px, 58vw)"
           alt=""
           width="864"
           height="576"

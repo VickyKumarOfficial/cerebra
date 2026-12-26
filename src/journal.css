@@ -64,8 +64,6 @@
 }
 .journal-more > div:first-child a { margin-top: 16px; }
 .journal-more { padding-top: clamp(30px, 4vw, 70px); }
-.journal-more h2, .journal-recent h2 { font-size: clamp(40px, 4vw, 69px); }
-.journal-recent h2 em { display: block; }
 .journal-recent .text-link { margin-top: 22px; }
 .story { padding-block: 24px; }
 .story + .story { border-top: 1px solid var(--color-line); }
@@ -74,7 +72,7 @@
 .story div { flex: 1; }
 .story img { width: 22%; height: clamp(78px, 8vw, 130px); }
 .story h3 {
-  font-size: clamp(23px, 2.2vw, 36px);
+  font-size: var(--h3);
   letter-spacing: -.042em;
   line-height: 1.16;
   font-weight: 480;
@@ -114,9 +112,6 @@
 .pick-calc input { display: block; margin-top: 8px; font-size: 18px; width: 100%; padding: 10px; background: #fffdf6; border: 1px solid #a6a294; }
 .pick-calc output { display: block; margin-top: 20px; }
 .pick-calc strong { color: #973710; }
-@media (min-width: 901px) and (max-width: 1050px) {
-  .desktop-nav { gap: 17px; }
-}
 @media (max-width: 800px) {
   .journal-head { align-items: start; flex-direction: column; gap: 12px; padding-bottom: 19px; }
   .journal-head h1 { font-size: clamp(39px, 11.6vw, 76px); }
@@ -125,13 +120,11 @@
   .article-head h1 { font-size: clamp(46px, 10.6vw, 68px); }
   .article-head p { margin-block: 18px; }
   .story { gap: 12px; }
-  .story h3 { font-size: clamp(20px, 4.8vw, 28px); }
   .story img { width: 20%; }
   .story svg { width: 16px; }
   .reading aside { position: static; }
   .reading nav { display: none; }
   .reading { padding-top: 0; }
-  .journal-recent h2 em { display: inline; }
   .journal-recent .text-link { margin-top: 6px; }
 }
 @media (max-width: 570px) {
@@ -168,5 +161,6 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .journal-head, .article-head { animation: appear 530ms ease-out both; }
+  /* Animating the whole header would isolate the illustration and show its white ground. */
+  .journal-head, .article-head > div { animation: appear 530ms ease-out both; }
 }

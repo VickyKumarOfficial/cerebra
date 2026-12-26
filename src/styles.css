@@ -18,6 +18,9 @@
   background: var(--color-paper);
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
+  /* The distance from the text column to the edge of the page. */
+  --bleed: calc((100vw - min(1500px, 100vw - 2 * clamp(25px, 5.55vw, 100px))) / 2);
+  --h3: clamp(24px, 2.25vw, 37px);
   caret-color: #ad442a;
 }
 * {
@@ -157,14 +160,14 @@ section[tabindex='-1']:focus-visible {
   display: none;
 }
 .hero {
+  /* The drawing is 3:2. Its ball spans 22.4% to 40% of the width and rests at 61.2%. */
+  --art: min(72vw, 1700px, (100svh - var(--header-height) - 176px) / 0.612);
+  --line: calc(var(--header-height) + var(--art) * 0.612);
+  --type: min(100vw - var(--bleed) - var(--art) * 0.776 - 14px, (var(--line) - var(--header-height)) * 1.9);
   position: relative;
   overflow: hidden;
-  display: grid;
-  align-items: center;
-  padding-top: var(--header-height);
-  min-height: max(calc(min(45vw, 850px) + var(--header-height)), 100svh);
+  height: max(100svh, 600px);
   background: var(--color-paper);
-  border-bottom: 1px solid var(--color-line);
 }
 .hero .paper-light {
   position: absolute;
@@ -173,7 +176,8 @@ section[tabindex='-1']:focus-visible {
 }
 .cover-drawing {
   position: absolute;
-  width: min(69%, 1300px);
+  width: var(--art);
+  max-width: none;
   height: auto;
   right: 0;
   top: var(--header-height);
@@ -181,14 +185,22 @@ section[tabindex='-1']:focus-visible {
   mix-blend-mode: multiply;
 }
 .cover-copy {
-  padding-block: clamp(64px, 7vw, 140px);
+  position: absolute;
   z-index: 1;
-}
-.cover-copy > div {
-  width: fit-content;
+  top: calc(var(--line) + 36px);
+  left: var(--bleed);
+  display: grid;
+  grid-template-columns: calc(100vw - var(--bleed) - var(--art) * 0.776 + 6px) auto;
+  align-items: start;
 }
 .cover-copy h1 {
-  width: fit-content;
+  position: absolute;
+  bottom: calc(100% + 36px);
+  left: 0;
+  white-space: nowrap;
+}
+.hero h1 i {
+  display: none;
 }
 @media (prefers-reduced-motion: no-preference) {
   .cover-drawing {
@@ -202,25 +214,25 @@ section[tabindex='-1']:focus-visible {
 }
 .cover-copy h1 span {
   display: block;
-  font-size: clamp(64px, 7.7vw, 134px);
+  font-size: calc(var(--type) / 4.36);
   font-weight: 480;
   letter-spacing: -0.068em;
   line-height: 0.9;
 }
 .cover-copy h1 em {
   display: block;
-  font-size: clamp(76px, 9.1vw, 158px);
+  font-size: calc(var(--type) / 3.56);
   letter-spacing: -0.041em;
-  line-height: 0.98;
-  margin-left: -0.025em;
+  line-height: 0.92;
+  margin: 0 0 -0.118em -0.025em;
 }
 .cover-deck {
   color: var(--color-muted);
   font-size: clamp(17px, 1.36vw, 22px);
-  line-height: 1.5;
+  line-height: 1.45;
   letter-spacing: -0.017em;
-  max-width: min(39ch, 38vw);
-  margin-top: 28px;
+  max-width: 31em;
+  padding-right: 40px;
 }
 .cover-link {
   display: inline-flex;
@@ -265,6 +277,9 @@ section[tabindex='-1']:focus-visible {
   gap: 8px 26px;
   margin-top: 32px;
 }
+.cover-copy .cover-actions {
+  margin-top: 0;
+}
 .cover-inspect {
   display: inline-flex;
   align-items: center;
@@ -283,19 +298,12 @@ section[tabindex='-1']:focus-visible {
 }
 .index-section,
 .approach {
-  display: grid;
-  align-items: center;
-  min-height: min(100svh, 950px);
+  overflow: hidden;
 }
 h2 {
-  font-size: clamp(46px, 5vw, 83px);
-  font-weight: 480;
-  line-height: 1.02;
-  letter-spacing: -0.062em;
-}
-h2 em {
-  font-size: 1.12em;
-  letter-spacing: -0.044em;
+  font: 400 clamp(54px, 6.1vw, 108px)/0.96 var(--font-display);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
 }
 .field,
 .kicker {
@@ -322,9 +330,12 @@ h2 em {
 }
 .index-spread {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 24px;
-  align-items: start;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(24px, 4vw, 72px);
+  align-items: center;
+}
+.index-spread > .index-figure {
+  margin-right: calc(-0.6 * var(--bleed));
 }
 .index-entry-group {
   border-top: 1px solid var(--color-line);
@@ -346,7 +357,7 @@ h2 em {
   padding: 19px 2px;
 }
 .index-entry h3 {
-  font-size: clamp(24px, 2.35vw, 40px);
+  font-size: var(--h3);
   font-weight: 480;
   line-height: 1.12;
   letter-spacing: -0.048em;
@@ -402,6 +413,10 @@ h2 em {
 .plate-film {
   opacity: 0;
   pointer-events: none;
+  /* Lift the film's faint green ground to bare paper and fade its frame. */
+  filter: brightness(1.045);
+  mask-image: linear-gradient(90deg, #0000, #000 6% 94%, #0000), linear-gradient(#0000, #000 6% 94%, #0000);
+  mask-composite: intersect;
 }
 .plate-film.is-playing {
   opacity: 1;
@@ -445,18 +460,20 @@ h2 em {
   }
 }
 .approach {
+  position: relative;
+  /* Keeps the 864 x 576 film close to its own size. */
+  min-height: clamp(520px, min(76svh, 60vw), 760px);
+  display: grid;
+  align-items: center;
   background: #ece9dc;
   border-block: 1px solid var(--color-line);
   scroll-margin-top: 0;
 }
 .method-spread {
   display: grid;
-  align-items: start;
-  grid-template-columns: 1fr 1fr;
-  gap: 24px;
-}
-.method-copy h2 {
-  font-size: clamp(50px, 5.35vw, 94px);
+  align-items: center;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(24px, 4vw, 72px);
 }
 .method-intro {
   max-width: 35ch;
@@ -540,9 +557,9 @@ h2 em {
   min-height: 132px;
 }
 .stage-text h3 {
-  font-size: clamp(22px, 2.1vw, 35px);
-  letter-spacing: -0.028em;
-  font-weight: 530;
+  font-size: var(--h3);
+  letter-spacing: -0.045em;
+  font-weight: 480;
 }
 .stage-text p {
   color: var(--color-muted);
@@ -557,7 +574,11 @@ h2 em {
   position: relative;
   min-width: 0;
   mix-blend-mode: multiply;
-  border-block: 1px solid var(--color-line);
+}
+.study-hand,
+.study-film {
+  /* Lift the film's grey table to bare paper so only the ink prints. */
+  filter: grayscale(0.12) brightness(1.13) contrast(1.22);
 }
 .film-gate {
   grid-area: 1 / 1;
@@ -609,7 +630,7 @@ footer {
   padding-block: clamp(27px, 4.2vw, 75px);
 }
 .footer-signature .brand {
-  font-size: clamp(34px, 11.6vw, 207px);
+  font-size: clamp(34px, min(14.35vw, 242px), 242px);
   font-weight: 480;
   letter-spacing: -0.077em;
   gap: 0.12em;
@@ -727,15 +748,14 @@ footer {
   letter-spacing: -0.045em;
 }
 @media (min-width: 701px) and (max-width: 950px) {
-  .index-spread {
-    gap: 28px;
-    grid-template-columns: 1fr 0.9fr;
-  }
   .index-entry {
     min-height: 99px;
   }
 }
 @media (max-width: 700px) {
+  :root {
+    --bleed: 20px;
+  }
   .wrap {
     width: calc(100% - 40px);
   }
@@ -754,7 +774,7 @@ footer {
     padding-block: 51px;
   }
   h2 {
-    font-size: clamp(43px, 8.4vw, 59px);
+    font-size: clamp(50px, 13.2vw, 88px);
   }
   .index-heading {
     flex-direction: column;
@@ -782,7 +802,6 @@ footer {
     width: 17px;
   }
   .index-entry h3 {
-    font-size: clamp(23px, 5.3vw, 30px);
     margin: 3px 0;
   }
   .index-entry p {
@@ -811,6 +830,9 @@ footer {
   }
 }
 @media (max-width: 374px) {
+  :root {
+    --bleed: 16px;
+  }
   .wrap {
     width: calc(100% - 32px);
   }
@@ -858,14 +880,48 @@ footer {
   }
 }
 
+@media (min-width: 701px) {
+  /* The film fills the section from edge to edge, so its frame never shows. */
+  .grasp-player {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: min(60%, 1080px);
+    /* Fades the stand that the frame would cut off at the bottom right. */
+    mask-image: linear-gradient(315deg, #0000 13%, #000 24%);
+  }
+  .film-gate {
+    aspect-ratio: auto;
+  }
+  .film-gate > * {
+    object-fit: cover;
+    object-position: 38% 50%;
+  }
+}
+@media (max-width: 700px) {
+  .approach {
+    display: block;
+    min-height: 0;
+    padding-bottom: 0;
+  }
+  .grasp-player {
+    margin-inline: calc(-1 * var(--bleed));
+    mask-image: linear-gradient(#0000, #000 9%), linear-gradient(315deg, #0000 13%, #000 24%);
+    mask-composite: intersect;
+  }
+}
+@media (min-width: 901px) and (max-width: 1060px) {
+  .desktop-nav {
+    gap: 15px;
+  }
+  .desktop-nav a {
+    font-size: 14px;
+  }
+  .brand {
+    font-size: 22px;
+    gap: 7px;
+  }
+}
 @media (min-width: 701px) and (max-width: 1000px) {
-  .method-spread {
-    grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
-    gap: 24px;
-  }
-  .method-copy h2 {
-    font-size: clamp(53px, 6.4vw, 68px);
-  }
   .stage-tabs {
     gap: 15px;
   }
@@ -878,10 +934,6 @@ footer {
     grid-template-columns: minmax(0, 1fr);
     gap: 27px;
   }
-  .method-copy h2 {
-    font-size: clamp(44px, 12vw, 70px);
-  }
-
   .method-intro {
     margin-top: 15px;
   }

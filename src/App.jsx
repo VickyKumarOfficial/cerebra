@@ -14,6 +14,8 @@ import { research } from './research'
 import GraspStudy from './GraspStudy'
 import Hero from './Hero'
 import TouchStudy from './TouchStudy'
+import CatchStudy from './CatchStudy'
+import Enterprise from './Enterprise'
 import Research from './ResearchIndex'
 import { useSmoothNavigation, useVisibleElement, useMediaQuery } from './motion'
 import { useResearchNavigation } from './researchNavigation'
@@ -40,6 +42,7 @@ function Brand() {
 
 const navigation = [
   ['Solutions', '/solutions/'],
+  ['Enterprise', '/pricing/#enterprise'],
   ['Research', '/#research'],
   ['Journal', '/blog/'],
   ['Pricing', '/pricing/'],
@@ -244,10 +247,7 @@ function Approach() {
     >
       <div className="wrap method-spread">
         <div className="method-copy">
-          <h2 id="approach-title">
-            From sensing <br />
-            <em>to action.</em>
-          </h2>
+          <h2 id="approach-title">From sensing to action</h2>
           <p className="method-intro">
             A single grasp brings perception, reasoning, and movement into the
             same loop.
@@ -316,10 +316,9 @@ function Approach() {
   )
 }
 
-function Footer({ home }) {
+function Footer() {
   return (
     <footer className="closing">
-      {home && <ProjectStart />}
       <div className="wrap">
         <nav className="footer-nav" aria-label="Footer">
           {[...navigation, ['Approach', '/#approach'], contactLink].map(([name, href]) => (
@@ -427,7 +426,10 @@ export function App({ path }) {
         {Page ? (
           <Page post={post} />
         ) : item ? (
-          <Brief item={item} />
+          <>
+            <Brief item={item} />
+            {item.slug === 'unified-world-models' && <CatchStudy />}
+          </>
         ) : slug ? (
           <div className="wrap brief">
             <h1>Research area unavailable</h1>
@@ -438,14 +440,17 @@ export function App({ path }) {
         ) : (
           <>
             <Hero />
+            <CatchStudy />
             <Research />
             <Approach />
             <TouchStudy />
             <RecentPosts />
+            <ProjectStart />
           </>
         )}
+        {!['pricing', 'contact'].includes(pageName) && <Enterprise />}
       </main>
-      <Footer home={!slug && !Page} />
+      <Footer />
     </div>
   )
 }

@@ -19,33 +19,27 @@
 .touch-link:hover {
   color: #98411e;
 }
-.touch-study {
-  --column-gap: clamp(28px, 4.8vw, 88px);
-  background: var(--color-paper);
-  isolation: isolate;
-}
 .touch-study img {
   mix-blend-mode: multiply;
   height: auto;
-  justify-self: center;
 }
-.marble-story,
-.touch-detail {
+.marble-story {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--column-gap);
+  grid-template-columns: 7fr 5fr;
+  gap: clamp(28px, 4vw, 72px);
   align-items: center;
 }
 .marble-story img {
-  width: min(100%, 640px);
+  width: calc(100% + var(--bleed));
+  max-width: none;
+  margin-left: calc(-1 * var(--bleed));
 }
 .marble-story h2 {
-  font-size: clamp(52px, 6.1vw, 101px);
   margin-bottom: clamp(24px, 2.5vw, 40px);
 }
 .touch-study p {
   max-width: 44ch;
-  font-size: clamp(16px, 1.32vw, 21px);
+  font-size: clamp(16px, 1.25vw, 20px);
   line-height: 1.5;
   letter-spacing: -0.015em;
   color: var(--color-muted);
@@ -61,17 +55,52 @@
   text-decoration-color: #de5729;
 }
 .touch-detail {
-  grid-template-columns: 0.88fr 1fr 1fr;
-  border-top: 1px solid var(--color-line);
-  margin-top: clamp(38px, 4vw, 76px);
-  padding-top: clamp(40px, 5vw, 84px);
+  display: grid;
+  grid-template-columns: 5fr 7fr;
+  gap: clamp(28px, 4vw, 72px);
+  align-items: center;
+  margin-top: clamp(44px, 5vw, 88px);
+}
+.touch-inside {
+  display: grid;
+  gap: 20px;
+}
+.touch-inside img {
+  width: 170px;
 }
 .touch-detail h3 {
-  font: 400 clamp(36px, 3.25vw, 56px)/1.05 var(--font-display);
-  letter-spacing: -0.035em;
+  font-size: var(--h3);
+  font-weight: 480;
+  line-height: 1.12;
+  letter-spacing: -0.045em;
 }
 .touch-detail p {
-  font-size: clamp(16px, 1.12vw, 19px);
+  font-size: clamp(16px, 1.12vw, 18px);
+}
+.contact-views {
+  display: grid;
+  grid-template-columns: 360fr 208fr;
+  gap: clamp(14px, 1.8vw, 28px);
+  align-items: center;
+}
+.contact-views svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.contact-side {
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+.contact-side:active {
+  cursor: grabbing;
+}
+.contact-sliders {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px clamp(20px, 3vw, 48px);
+  margin-top: 16px;
 }
 .contact-drawing label {
   display: flex;
@@ -80,8 +109,6 @@
   white-space: nowrap;
   gap: 14px;
   font-size: 14px;
-  padding-inline: 0;
-  margin-top: 12px;
 }
 .contact-drawing input {
   min-width: 50px;
@@ -94,17 +121,24 @@
 }
 .contact-drawing input::-webkit-slider-thumb {
   appearance: none;
-  height: 18px;
-  width: 18px;
+  height: 20px;
+  width: 20px;
   border-radius: 50%;
   background: #d44818;
 }
 .contact-drawing input::-moz-range-thumb {
-  height: 18px;
-  width: 18px;
+  height: 20px;
+  width: 20px;
   border: 0;
   border-radius: 50%;
   background: #d44818;
+}
+/* The journal follows on the same paper, so one gap is enough. */
+.touch-study.section {
+  padding-bottom: 0;
+}
+.touch-study + .journal-recent {
+  border-top: 0;
 }
 @media (min-width: 701px) {
   .marble-story img {
@@ -113,18 +147,12 @@
 }
 @media (max-width: 1000px) {
   .touch-detail {
-    grid-template-columns: 1fr 1fr;
-    row-gap: 16px;
+    grid-template-columns: 1fr;
   }
-  .touch-detail > div {
-    grid-area: 1 / 1 / span 2;
-  }
-  .touch-detail img {
-    max-width: 220px;
-  }
-  .contact-drawing {
-    width: min(100%, 360px);
-    justify-self: center;
+  .touch-inside {
+    grid-template-columns: 170px 1fr;
+    align-items: center;
+    gap: 32px;
   }
 }
 @media (max-width: 700px) {
@@ -132,21 +160,20 @@
     width: clamp(55px, 16vw, 80px);
   }
   .marble-story,
-  .touch-detail {
+  .touch-detail,
+  .touch-inside,
+  .contact-sliders {
     grid-template-columns: 1fr;
-    gap: 18px;
   }
-  .marble-story h2 {
-    font-size: clamp(43px, 12.6vw, 72px);
+  .marble-story,
+  .touch-detail {
+    gap: 24px;
   }
   .marble-story img {
-    width: min(100%, 390px);
+    width: calc(100% + var(--bleed));
   }
-  .touch-detail > div {
-    grid-area: auto;
-  }
-  .touch-detail img {
-    max-width: 255px;
+  .touch-inside {
+    gap: 8px;
   }
   .contact-drawing label {
     gap: 10px;

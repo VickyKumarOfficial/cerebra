@@ -50,7 +50,7 @@ export function RecentPosts() {
     <section className="journal-recent" aria-labelledby="journal-title">
       <div className="wrap">
         <div>
-          <h2 id="journal-title">From the <em>journal.</em></h2>
+          <h2 id="journal-title">From the journal</h2>
           <a className="text-link" href="/blog/">All articles <ArrowRight size={17} /></a>
         </div>
         <StoryList items={posts.slice(0, 3)} />

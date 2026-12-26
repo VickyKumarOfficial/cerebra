@@ -4,15 +4,19 @@ Developer handoff for the Cerebra Labs robotics website. Read AGENTS.md for the 
 
 ## Scope and acceptance
 
-Visitors should be able to explore the three research areas, match a task to a project plan, compare scope and deliverables, and prepare a brief. The first check for each release is the path from Solutions to a downloaded brief at desktop and phone sizes. Keep the research links, animations, keyboard controls, and reduced-motion experience working.
+Visitors should be able to explore the three research areas, match a task to a project plan, compare scope and deliverables, and prepare a brief. Teams with several robots or sites should reach the enterprise brief from any page. The first check for each release is the path from Solutions to a downloaded brief at desktop and phone sizes. Keep the research links, animations, keyboard controls, and reduced-motion experience working.
 
 ## Plans and project briefs
 
 `src/Projects.jsx` holds the task selector, pricing, FAQ, lab profile and project brief. The Pilot, Integration and Research partnership plans describe proposed work and use project quotes. Fixed rates, team biographies and credentials require confirmation before publication. `src/projects.css` contains the responsive layouts and `src/pages.js` supplies route metadata.
 
-Until the separate Workspace inbox can receive mail, leave `VITE_CONTACT_EMAIL` unset. Visitors can download plain text or copy it. The site stores no brief in a database or browser storage. Test each `/contact/?plan=` route with `pilot`, `integration` and `partnership`. Check that the plan is selected, blank input is rejected, and the downloaded file contains the correct plan and brief without a network submission.
+`src/Enterprise.jsx` and `src/enterprise.css` hold the vermilion enterprise band. It closes every page except Pricing and Contact. Pricing carries the full version at `/pricing/#enterprise`, with the list of what to put in the brief. Its button opens `/contact/?plan=enterprise`. The copy describes how a program is scoped and quoted. It names no customers, certifications or service levels, because none are confirmed.
 
-After domain verification, Gmail activation and a successful delivery test, set `VITE_CONTACT_EMAIL` to the verified public address at build time. That version opens an email draft for the visitor to review and send. Remove the setting and rebuild to restore local downloads. Vite exposes client settings publicly, so never put credentials there.
+The brief asks separate questions. The prompts are `taskPrompts` and `enterprisePrompts` in `src/Projects.jsx`. Only the first answer is required, and blank answers are left out of the file.
+
+Until the separate Workspace inbox can receive mail, leave `VITE_CONTACT_EMAIL` unset. Visitors can download plain text or copy it. The site stores no brief in a database or browser storage. Test each `/contact/?plan=` route with `pilot`, `integration`, `partnership` and `enterprise`. Check that the plan is selected, blank input is rejected, and the downloaded file contains the correct plan and brief without a network submission.
+
+After domain verification, Gmail activation and a successful delivery test, set `VITE_CONTACT_EMAIL` to the verified public address at build time. That version opens an email draft for the visitor to review and send, and the enterprise button reads “Contact us about enterprise”. Before turning it on, test a draft with four long answers, because some mail programs cut long `mailto:` links short. Remove the setting and rebuild to restore local downloads. Vite exposes client settings publicly, so never put credentials there.
 
 ## Local development
 
@@ -22,6 +26,8 @@ Use Node 22.12 or later and npm. Run from the project root.
 npm ci
 npm run dev
 ```
+
+The development server returns an error for the motion scripts in `public/assets/`, because Vite does not import modules from `public/`. Use the production build to judge motion.
 
 For the production build and local preview, run these in order.
 
@@ -52,7 +58,21 @@ The homepage, Approach tabs and research articles are in `src/App.jsx`. The entr
 
 The illustrated edition uses black ink, warm paper, vermilion details, DM Sans and Instrument Serif throughout the site. Shared styles live in `src/styles.css`. The hero in `src/Hero.jsx` fades from monochrome into color, with a subtle cursor light. Reduced motion uses the finished plate immediately. The new cover and social preview, illustrations for all three topics, plan artwork, About and brief form are in `public/art/ink/`. The artwork sources and CAD attribution are documented in `public/art/CREDITS.txt`. Font licenses are in `public/THIRD-PARTY-NOTICES.txt`.
 
-The research index links to the illustrated marble experiment at `/#touch`. The two Hostinger AI illustrations in `public/art/` are conceptual. See `public/art/CREDITS.txt` for the DIGIT and GelSight papers. `src/TouchStudy.jsx` draws the approximate contact arc from circular geometry. The range changes the depth of the illustration, without predicting force or reporting lab measurements. Its responsive layout lives in `src/touch.css`.
+The hero uses the drawn ball as the full stop of the headline. The measurements that place it are the custom properties at the top of `.hero` in `src/styles.css`. Tall and narrow screens show a printed full stop instead.
+
+### Engraved scenes
+
+Two scenes are drawn live in WebGL 2 without a library. `src/catch/engraver.js` renders solid geometry as engraved lines that follow each form and swell in shadow. `src/catch/model.js` builds the arm. `src/catch/stage.js` draws only while something moves, lowers the resolution on slow machines, and loads when a visitor approaches the section.
+
+`src/CatchStudy.jsx` is the ball-catching simulation at `/#catch` and on the unified world models page. The physics and the planner are in `src/catch/world.js`, and the camera and pointer handling are in `src/catch/play.js`. Both modes share an 80 ms camera delay, a 130 ms finger closing time and the same joint limits. Predict keeps 28 guesses about the bounce and drag and meets the ball where they agree. React goes to where the camera last saw it. It is a small illustration and is labeled as separate from the research models. The numbers in its copy come from constants in `world.js`, and this check fails if they drift apart or if Predict stops beating React.
+
+```sh
+node scripts/check_catch.mjs
+```
+
+The enterprise band uses the same arm in `src/catch/fleet.js`. Without JavaScript, WebGL 2 or a graphics card, both sections show the stills `catch.webp`, `catch-tall.webp`, `fleet.webp` and `fleet-tall.webp` in `public/art/ink/`. After changing a scene, retake them. Turn on reduced motion, hide `.wrap` and capture each canvas in Chrome DevTools with Capture node screenshot. Use a 1440 × 900 window for the wide pair and 390 × 844 at 2x for the tall pair, then convert with `convert in.png -quality 82 out.webp`.
+
+The research index links to the illustrated marble experiment at `/#touch`. The two Hostinger AI illustrations in `public/art/` are conceptual. See `public/art/CREDITS.txt` for the DIGIT and GelSight papers. `src/TouchStudy.jsx` draws the approximate contact arc from circular geometry. One range changes the depth and the other rolls the marble. Dragging the marble does both. The dark square illustrates how printed dots spread and shift in a fingertip camera. It predicts no force and reports no lab measurements. Its responsive layout lives in `src/touch.css`.
 
 Each Research Index film tells its story visually. Unified world models brings a camera view of a cup and a sensed gripper position into one scene for a grasp. Robot manipulation follows a displaced cube through pickup and placement. Scientific discovery shows a beam striking a crystal, a diffraction pattern forming on a detector, and the arrangement of atoms inferred from that pattern. The diffraction study is an illustration. Each film has a description in its poster’s alternative text and a still for reduced motion.
 
@@ -108,14 +128,17 @@ uv run --script scripts/ink_films.py
 
 Open the local production preview using the commands above.
 
+The live scenes refuse software renderers such as SwiftShader, so a headless browser or a machine without a graphics card shows the stills. The renderer test is in `createEngraver` in `src/catch/engraver.js`. To exercise the scenes in a headless browser, override `WebGL2RenderingContext.prototype.getParameter` before the page loads so that it returns another renderer name.
+
 1. Watch the fingertip drawing resolve into color. Verify that neither manual rendering controls nor a replay button appear. Follow Inspect the hand from About and use Explore touch sensing to reach the new study.
 2. Hover and focus each research entry. Watch the two views merge and the cup lift, the gripper move the displaced cube, and the detector pattern appear before the crystal’s internal structure. Check that each picture is free of text and playback controls. On a phone, expand each thumbnail, open the article, and use Back. Check the restored row, focus and expanded illustration.
 3. Navigate to Approach and watch a full loop without touching the tabs. Check the grounded sphere, slower reach, closer view at contact, full-hand grip, palm-up turn, set-down, and release. Check that tab changes every 3.5 seconds leave the film running. During Reach, click Action. Wait for the palm-up pose. Click Reasoning and check that the hand sets the sphere down before reaching Contact on the next grasp. Reselect Reasoning and check that Contact holds. Exercise Left, Right, Home, and End and check focus, underline alignment and the change in pose. Check that the film has no text overlays.
 4. Enable reduced motion and reload. Check the illustrated hero, research posters, and manually selected grasp stills. The film files should stay off the network path.
 5. Check mobile navigation, footer section links and article refresh. On the homepage and each article, verify that navigation stays on the current origin except for the cited papers. Inspect the homepage at 320, 390, 700, 768, 901, 1024, and 1440 CSS pixels.
-6. Click the illustrated marble link immediately after scrolling the research index into view. Check the destination and both images. Drag the slider, then use Home, End and the arrow keys. Confirm that a deeper indentation widens the highlighted arc.
-
+6. Click the illustrated marble link immediately after scrolling the research index into view. Check the destination and both images. Drag the marble and both sliders, then use Home, End and the arrow keys. Confirm that a deeper indentation widens the highlighted arc and that the dots follow the roll.
 7. Open Journal from the header. Verify the dated articles, primary sources and next links. Change the calculator to 200 jobs, 84 first-try successes and 12 recoveries. Expect 42% and 48%. Confirm that impossible totals show a validation message. Download the CSV, then check that the article text is readable with JavaScript off.
+8. Scroll to the ball-catching simulation. Watch one throw run and settle. Drag the ball to throw it, then choose React with the arrow keys and throw again from the keyboard. Expect a first-grab catch in Predict and several grabs in React. With reduced motion on, choosing Throw the ball prints the whole throw as a single exposure.
+9. Follow Enterprise in the header, then Start an enterprise brief. Check that the enterprise plan is selected and that the downloaded file holds all four answers. Switch the plan and check that the answers stay.
 
 Browser checks cover the production build at seven viewport widths, animated research selections, restored focus and phone expansion on Back, independent hand playback, 3.5-second tab rotation, manual pose selection, reduced motion, and the absence of transport controls. Phone checks use browser viewports.
 

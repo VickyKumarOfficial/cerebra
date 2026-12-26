@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight, Download } from 'lucide-react'
 import { research } from './research'
 import { researchPath } from './seo'
 import { posts, postPath } from './posts'
+import Enterprise from './Enterprise'
 
 const inbox = import.meta.env.VITE_CONTACT_EMAIL
 
@@ -13,6 +14,7 @@ const plans = [
     art: 'watch',
     summary: 'Find out whether one handling task is feasible.',
     scope: 'One task on one robot',
+    start: 'You need to find out whether the task is feasible.',
     terms: 'Quote per pilot',
     deliverables: [
       'A baseline test',
@@ -26,6 +28,7 @@ const plans = [
     art: 'gears',
     summary: 'Run a tested behavior on your own equipment.',
     scope: 'An end-to-end workflow',
+    start: 'The behavior works and you have a baseline to compare against.',
     terms: 'Quote per integration',
     deliverables: [
       'A sensor and controller review',
@@ -39,6 +42,7 @@ const plans = [
     art: 'scope',
     summary: 'Run a series of experiments with the lab.',
     scope: 'A joint research program',
+    start: 'You have an open question that needs a series of experiments.',
     terms: 'Quote by milestone',
     deliverables: [
       'A shared research question',
@@ -46,6 +50,22 @@ const plans = [
       'Findings at each review',
     ],
   },
+]
+
+// Sold through a brief that covers several tasks, so it has no card of its own.
+const enterprise = { id: 'enterprise', name: 'Enterprise program' }
+const choices = [...plans, enterprise]
+
+const taskPrompts = [
+  { id: 'task', label: 'Task', hint: 'What should the robot do, and what goes wrong today?', rows: 3 },
+  { id: 'hardware', label: 'Robot and sensors', hint: 'Models, if you know them.', rows: 1 },
+  { id: 'success', label: 'A successful trial', hint: 'What would you need to see, and how often?', rows: 2 },
+]
+const enterprisePrompts = [
+  { id: 'task', label: 'Tasks', hint: 'List them in order, starting with the one whose failures cost you most.', rows: 3 },
+  { id: 'hardware', label: 'Sites and hardware', hint: 'The robots, grippers, sensors and controllers at each site.', rows: 2 },
+  { id: 'success', label: 'A successful trial', hint: 'Who decides that a trial has passed, and what do they need to see?', rows: 2 },
+  { id: 'requirements', label: 'Requirements', hint: 'Security, procurement and data handling.', rows: 1 },
 ]
 
 const questions = [
@@ -102,14 +122,36 @@ function ProjectLink({ plan, children }) {
   )
 }
 
+// "note" picks the line under each plan: its scope, or when to start there.
+function PlanList({ note }) {
+  return (
+    <div className="project-list">
+      {plans.map((plan) => (
+        <a key={plan.id} href={'/pricing/#' + plan.id}>
+          <img
+            src={'/art/ink/' + plan.art + '-thumb.webp'}
+            alt=""
+            loading="lazy"
+            width="140"
+            height="96"
+          />
+          <span>
+            {plan.name}
+            <small>{plan[note]}</small>
+          </span>
+          <ArrowUpRight strokeWidth={1.4} />
+        </a>
+      ))}
+    </div>
+  )
+}
+
 export function ProjectStart() {
   return (
-    <div id="lab" className="project-start">
+    <section id="lab" className="project-start" aria-labelledby="start-title">
       <div className="wrap project-layout">
         <div>
-          <h2>
-            Start with <em>one task.</em>
-          </h2>
+          <h2 id="start-title">Start with one task</h2>
           <p>
             A robot picks up a part on the bench. Move the part a few
             centimeters and it misses. A pilot can help pinpoint what changed.
@@ -123,26 +165,9 @@ export function ProjectStart() {
             </a>
           </div>
         </div>
-        <div className="project-list">
-          {plans.map((plan) => (
-            <a key={plan.id} href={'/pricing/#' + plan.id}>
-              <img
-                src={'/art/ink/' + plan.art + '-thumb.webp'}
-                alt=""
-                loading="lazy"
-                width="140"
-                height="96"
-              />
-              <span>
-                {plan.name}
-                <small>{plan.scope}</small>
-              </span>
-              <ArrowUpRight strokeWidth={1.4} />
-            </a>
-          ))}
-        </div>
+        <PlanList note="scope" />
       </div>
-    </div>
+    </section>
   )
 }
 
@@ -152,36 +177,36 @@ export function Solutions() {
   const plan = plans.find((item) => item.id === active.plan)
   const guide = posts.find((post) => post.study === active.study)
   return (
-    <section className="project-page" data-enter="">
-      <div className="wrap">
-        <header className="page-intro">
-          <h1>
-            Robotics <em>solutions.</em>
-          </h1>
-          <p>
-            Choose a task to see how we would test it and which plan fits the
-            work.
-          </p>
-        </header>
-        <div className="solution-layout">
-          <div
-            className="solution-list"
-            role="group"
-            aria-label="Choose a task"
-          >
-            {applications.map((item) => (
-              <button
-                key={item.study}
-                type="button"
-                aria-pressed={active === item}
-                onClick={() => setActive(item)}
-                aria-controls="task"
-              >
-                {item.title} <ArrowRight size={21} strokeWidth={1.5} />
-              </button>
-            ))}
-          </div>
-          <article className="task" id="task" aria-live="polite">
+    <>
+      <section className="project-page solutions" data-enter="">
+        <div className="wrap">
+          <header className="page-intro">
+            <h1>
+              Robotics <em>solutions.</em>
+            </h1>
+            <p>
+              Choose a task to see how we would test it and which plan fits the
+              work.
+            </p>
+          </header>
+          <div className="solution-layout">
+            <div
+              className="solution-list"
+              role="group"
+              aria-label="Choose a task"
+            >
+              {applications.map((item) => (
+                <button
+                  key={item.study}
+                  type="button"
+                  aria-pressed={active === item}
+                  onClick={() => setActive(item)}
+                  aria-controls="task"
+                >
+                  {item.title} <ArrowRight size={21} strokeWidth={1.5} />
+                </button>
+              ))}
+            </div>
             <a
               href={researchPath(study)}
               aria-label={'Read ' + study.title}
@@ -189,24 +214,39 @@ export function Solutions() {
             >
               <img key={study.slug} src={study.image} width="1200" height="729" alt={study.alt} />
             </a>
-            <p>{active.detail}</p>
-            {guide && <a className="text-link" href={postPath(guide)}>{guide.title} <ArrowUpRight size={16} /></a>}
-            <dl>
-              <dt>What to measure</dt>
-              <dd>{active.outcome}</dd>
-            </dl>
-            <div className="cover-actions">
-              <a href={'/pricing/#' + plan.id} className="cover-link">
-                See {plan.name.toLowerCase()} pricing <ArrowRight size={16} />
-              </a>
-              <a href={researchPath(study)} className="text-link">
-                Read the research <ArrowUpRight size={16} />
-              </a>
-            </div>
-          </article>
+            <article className="task" id="task" aria-live="polite">
+              <p>{active.detail}</p>
+              <dl>
+                <dt>What to measure</dt>
+                <dd>{active.outcome}</dd>
+              </dl>
+              <div className="cover-actions">
+                <a href={'/pricing/#' + plan.id} className="cover-link">
+                  See {plan.name.toLowerCase()} pricing <ArrowRight size={16} />
+                </a>
+                <a href={researchPath(study)} className="text-link">
+                  Read the research <ArrowUpRight size={16} />
+                </a>
+              </div>
+              {guide && <a className="text-link task-guide" href={postPath(guide)}>{guide.title} <ArrowUpRight size={16} /></a>}
+            </article>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+      <section className="starting" aria-labelledby="starting-title">
+        <div className="wrap project-layout">
+          <div>
+            <h2 id="starting-title">Where to start</h2>
+            <p>
+              Pick the line that describes you today. Each plan leaves you with
+              something to use: a recommendation, a handoff guide or a set of
+              findings.
+            </p>
+          </div>
+          <PlanList note="start" />
+        </div>
+      </section>
+    </>
   )
 }
 
@@ -249,9 +289,10 @@ export function Pricing() {
           </div>
         </div>
       </section>
+      <Enterprise full />
       <section className="questions">
         <div className="wrap project-layout">
-          <h2>Pricing <em>questions.</em></h2>
+          <h2>Pricing questions</h2>
           <div>
             {questions.map(([question, answer]) => (
               <div key={question}>
@@ -268,6 +309,7 @@ export function Pricing() {
 
 export function About() {
   return (
+    <>
     <section className="project-page about" data-enter="">
       <div className="wrap project-layout">
         <div>
@@ -305,6 +347,24 @@ export function About() {
         />
       </div>
     </section>
+    <section className="starting" aria-labelledby="open-questions">
+      <div className="wrap project-layout">
+        <h2 id="open-questions">Questions we are working on</h2>
+        <div className="project-list">
+          {research.map((item) => (
+            <a key={item.slug} href={researchPath(item)}>
+              <img src={item.image.replace('.webp', '-thumb.webp')} alt="" loading="lazy" width="160" height="97" />
+              <span>
+                {item.question}
+                <small>{item.title}</small>
+              </span>
+              <ArrowUpRight strokeWidth={1.4} />
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+    </>
   )
 }
 
@@ -313,17 +373,22 @@ export function Contact() {
   const [ready, setReady] = useState(false)
   useEffect(() => {
     const requested = new URLSearchParams(location.search).get('plan')
-    setPlan(plans.find((item) => item.id === requested))
+    setPlan(choices.find((item) => item.id === requested))
     setReady(true)
   }, [])
-  const [message, setMessage] = useState('')
+  const [answers, setAnswers] = useState({})
   const [status, setStatus] = useState('')
   const subject = plan ? plan.name + ' quote request' : 'Project inquiry'
-  const brief = subject + '\n\n' + message.trim()
+  const prompts = plan === enterprise ? enterprisePrompts : taskPrompts
+  const message = prompts
+    .filter(({ id }) => answers[id]?.trim())
+    .map(({ id, label }) => label + '\n' + answers[id].trim())
+    .join('\n\n')
+  const brief = subject + '\n\n' + message
 
   function prepareBrief(event) {
     event.preventDefault()
-    if (!message.trim()) {
+    if (!answers.task?.trim()) {
       setStatus('Describe the task in your project brief.')
       event.currentTarget.elements.task.focus()
       return
@@ -335,7 +400,7 @@ export function Contact() {
         '?subject=' +
         encodeURIComponent(subject) +
         '&body=' +
-        encodeURIComponent(message.trim())
+        encodeURIComponent(message)
       return
     }
     const file = new Blob([brief + '\n'], { type: 'text/plain;charset=utf-8' })
@@ -344,6 +409,7 @@ export function Contact() {
     link.download = 'cerebra-' + (plan?.id || 'project') + '-brief.txt'
     link.click()
     setTimeout(() => URL.revokeObjectURL(link.href), 30000)
+    setStatus('Project brief downloaded.')
   }
 
   async function copyBrief() {
@@ -351,8 +417,7 @@ export function Contact() {
       await navigator.clipboard.writeText(brief)
       setStatus('Project brief copied.')
     } catch {
-      document.getElementById('task').select()
-      setStatus('Use the Copy command on the selected text.')
+      setStatus('Copying is blocked in this browser. Download the brief instead.')
     }
   }
 
@@ -387,31 +452,37 @@ export function Contact() {
             id="plan"
             value={plan?.id || ''}
             onChange={(event) => {
-              setPlan(plans.find((item) => item.id === event.target.value))
+              setPlan(choices.find((item) => item.id === event.target.value))
               setStatus('')
             }}
           >
             <option value="">Help me choose</option>
-            {plans.map((item) => (
+            {choices.map((item) => (
               <option value={item.id} key={item.id}>
                 {item.name}
               </option>
             ))}
           </select>
-          <label htmlFor="task">Project brief</label>
-          <textarea
-            disabled={!ready}
-            id="task"
-            rows={6}
-            required
-            maxLength={800}
-            value={message}
-            onChange={(event) => {
-              setMessage(event.target.value)
-              setStatus('')
-            }}
-          />
-          <p className="form-hint">
+          {prompts.map(({ id, label, hint, rows }) => (
+            <div className="prompt" key={id}>
+              <label htmlFor={id}>{label}</label>
+              <textarea
+                disabled={!ready}
+                id={id}
+                rows={rows}
+                required={id === 'task'}
+                maxLength={800}
+                aria-describedby={id + '-hint'}
+                value={answers[id] || ''}
+                onChange={(event) => {
+                  setAnswers({ ...answers, [id]: event.target.value })
+                  setStatus('')
+                }}
+              />
+              <p className="form-hint" id={id + '-hint'}>{hint}</p>
+            </div>
+          ))}
+          <p className="form-hint form-privacy">
             {inbox
               ? 'Review and send the draft in your email app.'
               : 'Your brief stays on this device. Download a copy to share with your team.'}

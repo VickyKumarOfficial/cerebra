@@ -48,15 +48,10 @@
   display: grid;
   align-items: center;
 }
-.home .closing {
-  min-height: min(100svh, 950px);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
 .project-start {
+  background: #eeeade;
   padding-block: clamp(48px, 6svh, 84px);
-  border-bottom: 1px solid var(--color-line);
+  border-top: 1px solid var(--color-line);
 }
 .home .footer-signature {
   padding-block: clamp(20px, 3svh, 42px);
@@ -74,22 +69,17 @@
 .pricing .page-intro {
   margin-bottom: clamp(32px, 3vw, 50px);
 }
-.project-page h1,
-.project-start h2 {
+.project-page h1 {
   font-size: clamp(66px, 7.35vw, 124px);
   line-height: 1.01;
   letter-spacing: -0.068em;
   font-weight: 470;
   text-wrap: balance;
 }
-.project-page h1 em,
-.project-start h2 em {
+.project-page h1 em {
   letter-spacing: -0.045em;
   font-size: 1.14em;
   white-space: nowrap;
-}
-.project-start h2 {
-  font-size: clamp(55px, 5.6vw, 90px);
 }
 .project-layout,
 .solution-layout,
@@ -107,7 +97,7 @@
   font-size: clamp(17px, 1.38vw, 22px);
   line-height: 1.55;
   letter-spacing: -0.02em;
-  color: #524f47;
+  color: var(--color-muted);
 }
 .project-list a,
 .solution-list button {
@@ -181,14 +171,47 @@
   grid-template-columns: 5fr 7fr;
   align-items: start;
 }
+.solution-layout {
+  grid-template-rows: auto 1fr;
+  gap: 0 clamp(36px, 5vw, 88px);
+}
+.solution-layout .task-art {
+  grid-area: 1 / 2 / span 2;
+  margin-right: calc(-0.7 * var(--bleed));
+}
+.solution-layout .task-art img {
+  animation: plate-arrive 0.32s cubic-bezier(0.2, 0.75, 0.2, 1) both;
+}
+.project-page.solutions {
+  padding-block: clamp(44px, 4.4vw, 80px);
+}
+.solutions .page-intro {
+  margin-bottom: clamp(24px, 2.4vw, 44px);
+}
+.starting {
+  background: #ece9dc;
+  border-top: 1px solid var(--color-line);
+  padding-block: clamp(56px, 6vw, 104px);
+}
+.starting .project-layout {
+  grid-template-columns: 5fr 7fr;
+  align-items: start;
+}
+.starting .project-list a {
+  padding-block: clamp(18px, 1.7vw, 28px);
+}
 .solution-list button {
   font-size: clamp(23px, 2vw, 34px);
+  padding-block: clamp(17px, 1.6vw, 28px);
 }
 .solution-list button[aria-pressed='true'] svg {
   transform: translateX(4px);
 }
 .task > p {
-  max-width: 60ch;
+  max-width: 44ch;
+}
+.task-guide {
+  margin-top: 14px;
 }
 .task-art {
   display: block;
@@ -226,13 +249,13 @@
   mix-blend-mode: multiply;
 }
 .about-study {
-  width: calc(100% + (100vw - min(1500px, 88.9vw)) / 2);
+  width: calc(100% + var(--bleed));
   max-width: none;
 }
 .draft-hand {
   width: min(98%, 560px);
   height: auto;
-  margin: 25px 0 0 calc((min(1500px, 88.9vw) - 100vw) / 2);
+  margin: 25px 0 0 calc(-1 * var(--bleed));
 }
 .plan-grid {
   display: grid;
@@ -263,7 +286,7 @@
   mix-blend-mode: multiply;
 }
 .plan h2 {
-  font-size: clamp(26px, 2.4vw, 42px);
+  font: 480 clamp(26px, 2.4vw, 42px)/1.05 var(--font-sans);
   letter-spacing: -0.05em;
   padding-top: var(--inset);
 }
@@ -304,10 +327,6 @@
 }
 .questions {
   background: var(--color-paper);
-}
-.questions h2 {
-  font-size: clamp(54px, 5.4vw, 96px);
-  letter-spacing: -0.04em;
 }
 .questions h3 {
   font-size: clamp(22px, 1.7vw, 28px);
@@ -354,6 +373,13 @@
 }
 .contact textarea {
   resize: vertical;
+  field-sizing: content;
+}
+#task {
+  min-height: 100px;
+}
+.contact .prompt .form-hint {
+  margin: 7px 0 20px;
 }
 .contact .form-hint {
   margin-top: 12px;
@@ -446,9 +472,17 @@
   .page-intro,
   .project-layout,
   .questions .project-layout,
+  .starting .project-layout,
   .solution-layout {
     grid-template-columns: minmax(0, 1fr);
     gap: 32px;
+  }
+  .solution-layout {
+    gap: 0;
+  }
+  .solution-layout .task-art {
+    grid-area: auto;
+    margin: 20px 0 0;
   }
   .page-intro {
     gap: 18px;
@@ -459,45 +493,59 @@
     max-width: 46ch;
   }
   .about-study {
-    width: calc(100% + max(20px, 6.25%));
+    width: calc(100% + var(--bleed));
   }
   .draft-hand {
     width: min(67%, 420px);
-    margin-left: min(-20px, -5.55vw);
+    margin-left: calc(-1 * var(--bleed));
   }
-  .project-page h1,
-  .project-start h2 {
+  .project-page h1 {
     font-size: clamp(48px, 9.8vw, 78px);
   }
 }
 @media (max-width: 760px), (max-width: 1000px) and (orientation: portrait) {
   .hero {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
-    min-height: min(1050px, 100svh);
+    --art: min(124vw, 78svh);
+    height: auto;
+    min-height: min(1180px, 100svh);
+    display: flex;
+    flex-direction: column;
+    padding-top: var(--header-height);
   }
   .cover-drawing {
     position: relative;
     top: auto;
-    grid-row: 1;
-    width: min(115%, 720px);
-    max-width: none;
-    justify-self: end;
-    margin-right: 0;
+    align-self: flex-end;
+    order: -1;
   }
   .cover-copy {
-    grid-row: 2;
-    padding: 24px 0 clamp(48px, 7svh, 86px);
+    position: relative;
+    top: auto;
+    left: auto;
+    display: block;
+    margin-block: auto;
+    padding-block: 20px clamp(40px, 6svh, 72px);
+  }
+  .cover-copy h1 {
+    position: static;
+  }
+  .hero h1 i {
+    display: inline;
+  }
+  .cover-copy .cover-actions {
+    margin-top: 26px;
   }
   .cover-copy h1 span {
-    font-size: clamp(51px, 15.4vw, 86px);
+    font-size: clamp(51px, 17.4vw, 132px);
   }
   .cover-copy h1 em {
-    font-size: clamp(62px, 18vw, 104px);
+    font-size: clamp(62px, 20.6vw, 158px);
+    margin-bottom: 0;
   }
   .cover-deck {
-    max-width: 42ch;
+    max-width: 34em;
     margin-top: 20px;
+    padding-right: 0;
   }
 }
 @media (max-width: 700px) {
@@ -556,9 +604,6 @@
   .price {
     border-top: 1px solid var(--color-line);
     padding-top: 18px;
-  }
-  .home .closing {
-    min-height: auto;
   }
   .project-start {
     padding-bottom: 42px;

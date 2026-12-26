@@ -24,22 +24,21 @@ export default function Hero() {
         data-moment-opts='{"rest":[0.55,0.71],"radius":375,"grid":false}'
       />
       <div className="wrap cover-copy">
-        <div>
-          <h1 id="hero-title" data-enter-whole="">
-            <span>Physical AI</span> <em>for robotics.</em>
-          </h1>
-          <p className="cover-deck">
-            Test one task on your robot. See how the gripper responds when
-            an object shifts, slips or changes shape.
-          </p>
-          <div className="cover-actions">
-            <a className="cover-link" href="/solutions/">
-              See solutions <ArrowRight size={17} />
-            </a>
-            <a className="cover-inspect" href="/pricing/">
-              Compare plans <ArrowUpRight size={16} />
-            </a>
-          </div>
+        {/* On a wide screen the ball in the drawing sits on the baseline as the full stop. */}
+        <h1 id="hero-title" data-enter-whole="">
+          <span>Physical AI</span> <em>for robotics<i>.</i></em>
+        </h1>
+        <p className="cover-deck">
+          Cerebra Labs studies how robots see, feel and handle objects, and
+          tests that work with your team on your own hardware.
+        </p>
+        <div className="cover-actions">
+          <a className="cover-link" href="/contact/">
+            Plan a project <ArrowRight size={17} />
+          </a>
+          <a className="cover-inspect" href="/solutions/">
+            See solutions <ArrowUpRight size={16} />
+          </a>
         </div>
       </div>
       <img

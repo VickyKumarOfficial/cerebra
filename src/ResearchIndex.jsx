@@ -45,7 +45,7 @@ function ResearchFigure({ item, request = 0 }) {
           className="visible-plate"
           src={item.image}
           srcSet={studySources(item.image, 1200)}
-          sizes="(max-width: 700px) 90vw, min(740px, 44vw)"
+          sizes="(max-width: 700px) 90vw, min(960px, 56vw)"
           alt={pictured ? item.filmCaption : item.alt}
           loading="lazy"
           width="1200"
@@ -125,7 +125,7 @@ export default function Research() {
     >
       <div className="wrap">
         <div className="index-heading">
-          <h2 id="research-title">Research <em>index.</em></h2>
+          <h2 id="research-title">Research index</h2>
           <p>
             We study how robots combine what they see with what they feel,
             and how they use that knowledge to act.
